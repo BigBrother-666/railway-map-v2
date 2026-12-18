@@ -3,10 +3,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapController } from '../map/MapController';
 import { useStore } from '../store/useStore';
 import type { ResolvedTheme } from '../theme';
-import type { Heatmap } from '../types';
+import type { ScaledHeatmap } from '../map/heatScale';
 
 /** 地图视图：把 MapController 与全局状态连起来。 */
-export function MapView({ theme, panelRef, heat }: { theme: ResolvedTheme; panelRef: React.RefObject<HTMLDivElement>; heat: Heatmap | null }) {
+export function MapView({ theme, panelRef, heat }: { theme: ResolvedTheme; panelRef: React.RefObject<HTMLDivElement>; heat: ScaledHeatmap | null }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<MapController | null>(null);
   const readyRef = useRef(false);

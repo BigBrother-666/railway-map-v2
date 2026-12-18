@@ -53,7 +53,7 @@ export function App() {
         <TopBar themeChoice={choice} setTheme={setChoice} heatEnabled={heatEnabled} toggleHeat={() => setHeatEnabled(v => !v)} />
         <div className="app-body" data-panel={panel}>
           <MapView theme={theme} panelRef={panelRef} heat={heat.data} />
-          {heatEnabled && <HeatLegend {...heat} />}
+          {heatEnabled && <HeatLegend {...heat} theme={theme} />}
           <LeftSidebar panelRef={panelRef} />
 
           <MapSearch />

@@ -68,7 +68,7 @@ export function installLayers(map: maplibregl.Map, theme: ResolvedTheme) {
     layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'layer'] },
     paint: {
       'line-width': getConfig().mapStyle.lineWidth,
-      'line-color': ['interpolate', ['linear'], ['get', 'strength'], 0, '#fcae91', 0.5, '#ef3b2c', 1, '#a50f15'],
+      'line-color': '#818288', // Set from the current world's heat scale before drawing.
     },
   });
   const dim = getConfig().mapStyle.dimOpacity;

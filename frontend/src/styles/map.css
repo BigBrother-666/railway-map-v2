@@ -12,8 +12,13 @@
   font-size: 12px;
 }
 .heat-legend small { color: var(--muted); }
-.heat-ramp { height: 6px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, #fcae91, #ef3b2c, #a50f15); }
-.heat-scale { display: flex; justify-content: space-between; }
+.heat-scale { display: flex; margin: 6px 0 3px; font-variant-numeric: tabular-nums; }
+.heat-tick { flex: 1; min-width: 2.25em; }
+.heat-tick:last-child { flex: none; white-space: nowrap; }
+.heat-ramp { height: 6px; margin-bottom: 2px; }
+.heat-tick:first-child .heat-ramp { border-radius: 4px 0 0 4px; }
+.heat-tick:last-child .heat-ramp { border-radius: 0 4px 4px 0; }
+.heat-tick:only-child .heat-ramp { border-radius: 4px; }
 .maplibregl-popup-content { color: #242424; }
 @media (min-width: 641px) {
   .app-body[data-panel='open'] .heat-legend { left: calc(var(--panel-width) + 12px); }

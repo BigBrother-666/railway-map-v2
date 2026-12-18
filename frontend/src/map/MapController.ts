@@ -4,7 +4,7 @@
  * 渲染与寻路分离——这里用完整几何渲染，寻路图在 routing/ 内单独构建。
  */
 import maplibregl from 'maplibre-gl';
-import type { Heatmap } from '../types';
+import { heatPaint, type ScaledHeatmap } from './heatScale';
 import type { ResolvedTheme } from '../theme';
 import type { FeatureCollection, LineStringProps, PointProps, RouteGeometry, Train } from '../types';
 import { gameToLngLat, gameLineToLngLat } from './coords';
@@ -51,7 +51,7 @@ export class MapController {
   private graph: RouteGraph | null = null;
   private world = '';
   private hidden: Set<string> = new Set();
-  private heat: Heatmap | null = null;
+  private heat: ScaledHeatmap | null = null;
   private heatPopup?: maplibregl.Popup;
   private highlightEdges: Set<string> = new Set();
   /** 高亮是否生效（用于车站淡化：生效时非高亮车站按 dimOpacity 变半透明）。 */
@@ -623,7 +623,7 @@ export class MapController {
     });
     // 线路点击：弹出线路详情（任务 2）。车站圆点 / 列车图标叠在线路之上，
     // 若同一点还命中车站或列车则让位给它们，避免点击车站时误触线路。
-    this.map.on('click', 'lines-layer', (e) => {
+    this.map.on('click', ['lines-layer', 'heat-lines'], (e) => {
       const hitOverlay = this.map.queryRenderedFeatures(e.point, {
         layers: ['stations-layer', 'trains-layer'],
       });
@@ -668,7 +668,7 @@ export class MapController {
     this.applyHeatStyle();
   }
 
-  setHeatmap(heat: Heatmap | null) {
+  setHeatmap(heat: ScaledHeatmap | null) {
     this.heat = heat;
     this.updateHeatSource();
     this.applyHeatStyle();
@@ -680,6 +680,12 @@ export class MapController {
 
   private applyHeatStyle() {
     if (!this.map.getLayer('lines-highlight')) return;
+    const heat = this.activeHeat();
+    if (heat) {
+      const paint = heatPaint(heat.stops, this.theme, getConfig().mapStyle.lineWidth);
+      this.map.setPaintProperty('heat-lines', 'line-color', paint.color);
+      this.map.setPaintProperty('heat-lines', 'line-width', paint.width);
+    }
     this.setBaseLineDimmed(this.highlightActive);
     for (const layer of ['lines-highlight', 'history-route-layer']) {
       this.map.setPaintProperty(layer, 'line-color', this.activeHeat()
@@ -701,7 +707,7 @@ export class MapController {
           if (feature?.geometry.type !== 'LineString') continue;
           const props = feature.properties as LineStringProps;
           if (props.world !== this.world || (props.lineId === CONTACT_SYSTEM_ID ? !contacts.has(props.id) : this.hidden.has(props.lineId))) continue;
-          const properties = { ...props, layer: props.layer ?? 0, count: segment.count, strength: Math.log1p(segment.count) / Math.log1p(heat.max) };
+          const properties = { ...props, layer: props.layer ?? 0, count: segment.count };
           features.push({ ...feature, properties });
           break;
         }
