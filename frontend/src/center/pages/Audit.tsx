@@ -138,8 +138,8 @@ export function AuditPage() {
                         <td data-label="时间">{formatTime(e.createdAt)}</td>
                         <td data-label="操作人">{e.actorName || e.actorUuid}</td>
                         <td data-label="操作">{ACTION_LABEL[e.action] ?? e.action}</td>
-                        <td data-label="对象" className="c-mono c-ellipsis">
-                          {e.target}
+                        <td data-label="对象">
+                          <span className="c-mono c-ellipsis">{e.target}</span>
                         </td>
                         <td data-label="结果">
                           {e.success ? (

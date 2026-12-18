@@ -101,9 +101,11 @@ export function SystemPage({ id, ctx }: { id: string; ctx: CenterContext }) {
           <ul className="c-member-list">
             {s.members.map((m) => (
               <li key={m}>
-                <span>{s.memberNames[m] || '未知玩家'}</span>
+                <span className="c-ellipsis" title={s.memberNames[m] || undefined}>
+                  {s.memberNames[m] || '未知玩家'}
+                </span>
+                <span className="c-muted c-mono c-ellipsis" title={m}>{m}</span>
                 {m === s.creator && <span className="c-tag">创建者</span>}
-                <span className="c-muted c-mono c-ellipsis">{m}</span>
               </li>
             ))}
           </ul>
@@ -112,7 +114,7 @@ export function SystemPage({ id, ctx }: { id: string; ctx: CenterContext }) {
 
       <LogoCard sys={s} online={online} notify={notify} onDone={refreshSoon} />
 
-      <Card title={`线路（${lines.data?.length ?? 0}）`}>
+      <Card title={`线路（${lines.data?.length ?? 0}）`} className="c-system-lines">
         {lines.loading && !lines.data ? (
           <Loading />
         ) : lines.error ? (
@@ -133,7 +135,7 @@ export function SystemPage({ id, ctx }: { id: string; ctx: CenterContext }) {
               <tbody>
                 {lines.data.map((l) => (
                   <tr key={l.id}>
-                    <td data-label="线路">
+                    <td className="c-line-name">
                       <span className="c-swatch" style={{ background: l.color }} />
                       {l.name}
                     </td>

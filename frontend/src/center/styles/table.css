@@ -18,6 +18,9 @@
   border-bottom: 1px solid var(--c-border);
   white-space: nowrap;
 }
+.c-table th.c-right {
+  text-align: right;
+}
 .c-table td {
   padding: 10px;
   border-bottom: 1px solid var(--c-border);

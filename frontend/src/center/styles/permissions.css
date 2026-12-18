@@ -5,6 +5,7 @@
   align-items: flex-start;
   padding: 6px 0;
   cursor: pointer;
+  font-size: 13px;
 }
 .c-perm-row input {
   margin-top: 3px;

@@ -26,6 +26,7 @@
   line-height: 1.6;
 }
 .center .c-modal {
+  width: min(calc(100% - 32px), var(--c-modal-width, 520px));
   padding: 0;
   max-height: calc(100dvh - 48px);
   background: var(--c-panel);
@@ -44,9 +45,22 @@
 .center .c-edit-modal {
   max-height: min(760px, 84dvh);
 }
+.c-edit-modal--compact {
+  --c-modal-width: 360px;
+}
+.c-edit-modal--standard {
+  --c-modal-width: 420px;
+}
+.c-edit-modal--wide {
+  --c-modal-width: 640px;
+}
 .c-edit-modal .c-modal-body {
   min-height: 0;
   overflow-wrap: anywhere;
+}
+.c-edit-modal .c-modal-body :is(input, textarea, select).c-input,
+.c-edit-modal .c-modal-foot > .c-btn {
+  font-size: 13px;
 }
 .c-modal-head,
 .c-modal-foot {

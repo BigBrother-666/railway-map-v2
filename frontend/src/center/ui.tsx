@@ -156,8 +156,7 @@ export function Modal({
       <Dialog.Content
         container={document.querySelector('.center')}
         aria-describedby={undefined}
-        className={editSize ? 'c-modal c-edit-modal' : 'c-modal'}
-        maxWidth={editSize ? { compact: '380px', standard: '460px', wide: '700px' }[editSize] : '520px'}
+        className={editSize ? `c-modal c-edit-modal c-edit-modal--${editSize}` : 'c-modal'}
         onOpenAutoFocus={(event) => {
           const field =
             event.currentTarget instanceof HTMLElement &&
