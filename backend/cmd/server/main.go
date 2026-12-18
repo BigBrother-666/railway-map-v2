@@ -185,6 +185,7 @@ func buildRouter(cfg *config.Config, api *httpapi.API, center *httpapi.Center, p
 		r.Get("/config", api.Map.Config)
 		r.Get("/meta", api.Map.Meta)
 		r.Get("/geojson", api.Map.Geojson)
+		r.Get("/heatmap", api.Map.Heatmap)
 		r.Get("/lines", api.Map.Lines)
 		r.Get("/systems", api.Map.Systems)
 		r.Get("/stations", api.Map.Stations)

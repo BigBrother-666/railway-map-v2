@@ -36,7 +36,20 @@ export interface LineStringProps {
 }
 
 export type Feature = GeoJSON.Feature<GeoJSON.Geometry, PointProps | LineStringProps>;
-export type FeatureCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, PointProps | LineStringProps>;
+export type FeatureCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry, PointProps | LineStringProps> & {
+  geoVersion?: string;
+};
+
+export interface Heatmap {
+  world: string;
+  geoVersion: string;
+  days: number;
+  start: number;
+  end: number;
+  rides: number;
+  max: number;
+  segments: { features: number[]; count: number }[];
+}
 
 /** 线路（GET /api/v1/lines）。 */
 export interface Line {
@@ -195,6 +208,7 @@ export interface WorldTileConfig {
 export interface FrontendConfig {
   realtimeWsPath: string;
   defaultWorld: string;
+  heatmapDays: number;
   currencyName: string;
   /** 主题色（强调色），16 进制 #RRGGBB。 */
   themeColor: string;

@@ -1,4 +1,38 @@
 /* TopBar 顶栏、品牌、世界选择、主题切换和玩家菜单。 */
+.map-mode-switch {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 1fr);
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.map-mode-switch::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: calc(50% - 2px);
+  z-index: -1;
+  background: var(--panel);
+  border-radius: inherit;
+  box-shadow: 0 1px 4px #0003;
+  transition: transform .16s;
+}
+.map-mode-switch[aria-checked='true']::before { transform: translateX(100%); background: #a50f15; }
+.map-mode-switch span { padding: 4px 7px; white-space: nowrap; }
+.map-mode-switch[aria-checked='false'] span:first-child { color: var(--text); }
+.map-mode-switch[aria-checked='true'] span:last-child { color: white; }
+@media (max-width: 640px) {
+  .map-mode-switch span { padding: 4px 2px; }
+  .map-mode-switch { font-size: 11px; }
+}
 .theme-toggle {
   display: inline-flex;
   align-items: center;

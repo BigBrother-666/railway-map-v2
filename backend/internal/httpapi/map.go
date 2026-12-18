@@ -98,6 +98,26 @@ func (a *MapHandler) Tile(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(tile.Data)
 }
 
+// Heatmap 仅返回指定世界的区段汇总，统计窗口由服务器配置决定。
+func (a *MapHandler) Heatmap(w http.ResponseWriter, r *http.Request) {
+	world := r.URL.Query().Get("world")
+	if world == "" {
+		writeError(w, http.StatusBadRequest, "bad-request", "缺少世界")
+		return
+	}
+	result, err := a.cache.Heatmap(r.Context(), world, a.frontend().HeatmapDays, time.Now())
+	switch {
+	case errors.Is(err, geo.ErrHeatmapWorld):
+		writeError(w, http.StatusBadRequest, "unknown-world", "未知世界")
+	case errors.Is(err, geo.ErrHeatmapNotReady):
+		writeError(w, http.StatusServiceUnavailable, "no-geo", "热力图尚未就绪")
+	case err != nil:
+		writeError(w, http.StatusInternalServerError, "heatmap-failed", "客流统计失败")
+	default:
+		writeJSON(w, http.StatusOK, result)
+	}
+}
+
 // Lines / Systems 返回线路 / 系统数组（原始 JSON 透传）。
 func (a *MapHandler) Lines(w http.ResponseWriter, r *http.Request) {
 	if b, _ := a.cache.Lines(); b != nil {

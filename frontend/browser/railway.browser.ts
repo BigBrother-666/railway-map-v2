@@ -111,6 +111,45 @@ async function capture(page: Page, name: string) {
   await page.screenshot({ animations: 'disabled', path: test.info().outputPath(name + '.png') });
 }
 
+test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({ page }) => {
+  const { errors } = await setup(page);
+  const requests: string[] = [];
+  await page.route('**/api/v1/geojson', async route => {
+    // Use the same ordered public features as the heat response below.
+    await route.fulfill({ headers: { 'X-Geo-Version': 'snapshot' }, json: {
+      type: 'FeatureCollection', features: [
+        ...features,
+        { type: 'Feature', geometry: { type: 'LineString', coordinates: [[0,0],[160,80]] },
+          properties: { id: 'ab', lineId: 'L', from: '北站', to: '西站', world: 'world1', layer: 0 } },
+        { ...features[0], properties: { ...features[0].properties, world: 'world2' } },
+      ],
+    } });
+  });
+  await page.route('**/api/v1/heatmap?*', async route => {
+    const world = new URL(route.request().url()).searchParams.get('world');
+    requests.push(world!);
+    if (requests.length === 1) return route.fulfill({status: 503});
+    const hot = world === 'world1';
+    await route.fulfill({ json: { world, geoVersion: 'snapshot', days: hot ? 0 : 7, start: 0,
+      end: Date.now(), rides: 4, max: hot ? 4 : 0, segments: hot ? [{features: [4], count: 4}] : [] } });
+  });
+  await page.goto('http://rail.test/');
+  const toggle = page.getByRole('switch', {name: '热力图'});
+  await expect(toggle).not.toBeChecked();
+  expect(requests).toHaveLength(0);
+  await toggle.click();
+  await page.getByRole('button', {name: '重试'}).click();
+  await expect(page.getByText('全部历史 · 区段经过人次')).toBeVisible();
+  await expect(page.getByText('4 人次', {exact: true})).toBeVisible();
+  await page.getByLabel('世界', {exact:true}).selectOption('world2');
+  await expect(page.getByText('当前世界无可映射区段')).toBeVisible();
+  await expect(page.getByText('近 7 天 · 区段经过人次')).toBeVisible();
+  await toggle.click();
+  await expect(page.getByLabel('客流热力图例')).toHaveCount(0);
+  expect(requests).toEqual(['world1', 'world1', 'world2']);
+  expect(errors).toEqual([]);
+});
+
 test('地图布局、图层和折叠', async ({ page }) => {
   const { errors } = await setup(page);
   await page.goto('http://rail.test/');
@@ -256,7 +295,7 @@ test.describe('触控设备', () => {
     await page.locator('.topbar-trains-btn').tap();
     await page.locator('.sidebar-collapse-btn').tap();
     await page.locator('.sidebar-right-toggle').tap();
-    const toggle = page.getByRole('switch');
+    const toggle = page.getByRole('switch', { name: '铁路线路显示' });
     await toggle.tap();
     await expect(toggle).not.toBeChecked();
     await page.locator('.group-toggle').tap();

@@ -3,12 +3,14 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapController } from '../map/MapController';
 import { useStore } from '../store/useStore';
 import type { ResolvedTheme } from '../theme';
+import type { Heatmap } from '../types';
 
 /** 地图视图：把 MapController 与全局状态连起来。 */
-export function MapView({ theme, panelRef }: { theme: ResolvedTheme; panelRef: React.RefObject<HTMLDivElement> }) {
+export function MapView({ theme, panelRef, heat }: { theme: ResolvedTheme; panelRef: React.RefObject<HTMLDivElement>; heat: Heatmap | null }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<MapController | null>(null);
   const readyRef = useRef(false);
+  const heatRef = useRef(heat);
 
   const geojson = useStore((s) => s.geojson);
   const currentWorld = useStore((s) => s.currentWorld);
@@ -41,6 +43,7 @@ export function MapView({ theme, panelRef }: { theme: ResolvedTheme; panelRef: R
       const st = useStore.getState();
       if (st.geojson) ctrl.setData(st.geojson, st.currentWorld);
       ctrl.setHiddenLines(st.hiddenLines);
+      ctrl.setHeatmap(heatRef.current);
     });
     return () => {
       ctrl.destroy();
@@ -94,6 +97,11 @@ export function MapView({ theme, panelRef }: { theme: ResolvedTheme; panelRef: R
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentWorld]);
+
+  useEffect(() => {
+    heatRef.current = heat;
+    ctrlRef.current?.setHeatmap(heat);
+  }, [heat]);
 
   // 图层可见性
   useEffect(() => {

@@ -13,7 +13,8 @@ import (
 
 // Cache 是 geo 数据的并发安全缓存。
 type Cache struct {
-	mu sync.RWMutex
+	heat heatResults
+	mu   sync.RWMutex
 
 	geojson    []byte // 合并后的 FeatureCollection 原始 JSON
 	geoVersion string

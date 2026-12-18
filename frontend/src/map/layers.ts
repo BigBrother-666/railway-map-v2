@@ -6,6 +6,7 @@ export const SRC_STATIONS = 'stations';
 export const SRC_TRAINS = 'trains';
 export const SRC_ENDPOINTS = 'route-endpoints';
 export const SRC_HISTORY = 'history-route';
+export const SRC_HEAT = 'heat-segments';
 export const SRC_WORLD_TILES = 'world-tiles';
 export const LAYER_WORLD_TILES = 'world-tiles-layer';
 /** 地图画布与界面使用协调的暖灰浅色底，淡化线路混向当前背景。 */
@@ -61,6 +62,15 @@ export function installLayers(map: maplibregl.Map, theme: ResolvedTheme) {
     },
   });
   // 车站圆点（固定像素半径）；高亮线路时非高亮车站按 dim 标记淡化（透明度取 config.dimOpacity）。
+  map.addSource(SRC_HEAT, { type: 'geojson', data: empty, tolerance: 0, maxzoom: 24, buffer: 512 });
+  map.addLayer({
+    id: 'heat-lines', type: 'line', source: SRC_HEAT,
+    layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'layer'] },
+    paint: {
+      'line-width': getConfig().mapStyle.lineWidth,
+      'line-color': ['interpolate', ['linear'], ['get', 'strength'], 0, '#fcae91', 0.5, '#ef3b2c', 1, '#a50f15'],
+    },
+  });
   const dim = getConfig().mapStyle.dimOpacity;
   const stationOpacity: maplibregl.DataDrivenPropertyValueSpecification<number> = ['case', ['get', 'dim'], dim, 1];
   map.addLayer({

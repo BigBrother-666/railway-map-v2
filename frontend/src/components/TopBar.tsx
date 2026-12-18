@@ -11,9 +11,13 @@ import { avatarUrl, getConfig } from '../config';
 export function TopBar({
   themeChoice,
   setTheme,
+  heatEnabled,
+  toggleHeat,
 }: {
   themeChoice: ThemeChoice;
   setTheme: (choice: ThemeChoice) => void;
+  heatEnabled: boolean;
+  toggleHeat: () => void;
 }) {
   const worlds = useStore((s) => s.worlds);
   const currentWorld = useStore((s) => s.currentWorld);
@@ -67,6 +71,10 @@ export function TopBar({
         </div>
       )}
       <div className="topbar-right">
+        <button type="button" role="switch" aria-label="热力图" aria-checked={heatEnabled}
+          className="map-mode-switch" onClick={toggleHeat}>
+          <span>普通地图</span><span>热力图</span>
+        </button>
         <ThemeToggle className="theme-toggle" choice={themeChoice} onChange={setTheme} />
         {player ? (
           <div className="player-menu">

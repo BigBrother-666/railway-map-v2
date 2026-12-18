@@ -64,6 +64,9 @@ func ValidateFrontend(f config.FrontendConfig, tiles config.TilesConfig) FieldEr
 		v.add("avatarUrlTemplate", "必须包含 {player} 占位符")
 	}
 	v.nonNegative("defaultPricePerKm", f.DefaultPricePerKm)
+	if f.HeatmapDays < 0 {
+		v.add("heatmapDays", "不能为负数")
+	}
 	if f.RouteSearchTimeoutMs < 0 {
 		v.add("routeSearchTimeoutMs", "不能为负数")
 	}
