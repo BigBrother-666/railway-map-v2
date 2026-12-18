@@ -4,6 +4,7 @@
  * 渲染与寻路分离——这里用完整几何渲染，寻路图在 routing/ 内单独构建。
  */
 import maplibregl from 'maplibre-gl';
+import type { Heatmap } from '../types';
 import type { ResolvedTheme } from '../theme';
 import type { FeatureCollection, LineStringProps, PointProps, RouteGeometry, Train } from '../types';
 import { gameToLngLat, gameLineToLngLat } from './coords';
@@ -19,6 +20,7 @@ import {
   SRC_TRAINS,
   SRC_ENDPOINTS,
   SRC_HISTORY,
+  SRC_HEAT,
   SRC_WORLD_TILES,
   LAYER_WORLD_TILES,
   MAP_COLORS,
@@ -49,6 +51,8 @@ export class MapController {
   private graph: RouteGraph | null = null;
   private world = '';
   private hidden: Set<string> = new Set();
+  private heat: Heatmap | null = null;
+  private heatPopup?: maplibregl.Popup;
   private highlightEdges: Set<string> = new Set();
   /** 高亮是否生效（用于车站淡化：生效时非高亮车站按 dimOpacity 变半透明）。 */
   private highlightActive = false;
@@ -115,6 +119,7 @@ export class MapController {
     this.map.setPaintProperty('stations-label', 'text-color', colors.text);
     this.map.setPaintProperty('stations-label', 'text-halo-color', colors.background);
     this.updateLineSource();
+    this.applyHeatStyle();
   }
 
   onReady(cb: () => void) {
@@ -179,13 +184,14 @@ export class MapController {
 
   /** 加载（或切换世界后重载）数据并建图层。 */
   setData(fc: FeatureCollection, world: string) {
+    const keepView = this.fc !== null && this.world === world;
     this.fc = fc;
     this.graph = RouteGraph.fromFeatureCollection(fc);
     this.world = world;
     this.applyWorldZoomLimits();
     this.ensureSources();
     this.refreshWorldData();
-    this.fitToData();
+    if (!keepView) this.fitToData();
   }
 
   /** 切换世界：只重渲染该世界子集。 */
@@ -205,6 +211,7 @@ export class MapController {
     this.hidden = hidden;
     if (!this.map.getLayer('lines-layer')) return;
     this.applyLineFilters();
+    this.updateHeatSource();
 
     // 车站显隐与同名近距合并都通过重建 stations source 完成。
     this.updateStationSource();
@@ -441,6 +448,11 @@ export class MapController {
    */
   private setBaseLineDimmed(dimmed: boolean) {
     if (!this.map.getLayer('lines-layer')) return;
+    if (this.activeHeat()) {
+      this.map.setPaintProperty('lines-layer', 'line-color', '#818288');
+      this.map.setPaintProperty('lines-layer', 'line-opacity', 1);
+      return;
+    }
     if (dimmed) {
       this.map.setPaintProperty('lines-layer', 'line-color', ['coalesce', ['get', 'dimColor'], '#3a3f4b']);
       this.map.setPaintProperty('lines-layer', 'line-opacity', 1);
@@ -616,6 +628,13 @@ export class MapController {
         layers: ['stations-layer', 'trains-layer'],
       });
       if (hitOverlay.length > 0) return;
+      if (this.activeHeat()) {
+        const hot = this.map.queryRenderedFeatures(e.point, { layers: ['heat-lines'] })[0];
+        this.heatPopup?.remove();
+        this.heatPopup = new maplibregl.Popup({closeOnClick: false})
+          .setLngLat(e.lngLat).setText(hot ? `区段合计：${hot.properties.count} 人次` : '无可映射记录').addTo(this.map);
+        return;
+      }
       const lineId = e.features?.[0]?.properties?.lineId as string | undefined;
       if (lineId && lineId !== CONTACT_SYSTEM_ID) this.onLineClick?.(lineId);
     });
@@ -646,6 +665,49 @@ export class MapController {
     this.updateStationSource();
     this.setHiddenLines(this.hidden);
     this.renderHistoryGeometry();
+    this.applyHeatStyle();
+  }
+
+  setHeatmap(heat: Heatmap | null) {
+    this.heat = heat;
+    this.updateHeatSource();
+    this.applyHeatStyle();
+  }
+
+  private activeHeat() {
+    return this.heat && this.heat.world === this.world && this.heat.geoVersion === this.fc?.geoVersion ? this.heat : null;
+  }
+
+  private applyHeatStyle() {
+    if (!this.map.getLayer('lines-highlight')) return;
+    this.setBaseLineDimmed(this.highlightActive);
+    for (const layer of ['lines-highlight', 'history-route-layer']) {
+      this.map.setPaintProperty(layer, 'line-color', this.activeHeat()
+        ? MAP_COLORS[this.theme].text : ['coalesce', ['get', 'color'], '#888888']);
+    }
+  }
+
+  private updateHeatSource() {
+    this.heatPopup?.remove();
+    const source = this.map.getSource(SRC_HEAT) as maplibregl.GeoJSONSource | undefined;
+    if (!source || !this.fc) return;
+    const features: FeatureCollection['features'] = [];
+    const heat = this.activeHeat();
+    if (heat && heat.max > 0) {
+      const contacts = computeVisibleContactEdges(this.fc, this.world, this.hidden);
+      for (const segment of heat.segments) {
+        for (const index of segment.features) {
+          const feature = this.fc.features[index];
+          if (feature?.geometry.type !== 'LineString') continue;
+          const props = feature.properties as LineStringProps;
+          if (props.world !== this.world || (props.lineId === CONTACT_SYSTEM_ID ? !contacts.has(props.id) : this.hidden.has(props.lineId))) continue;
+          const properties = { ...props, layer: props.layer ?? 0, count: segment.count, strength: Math.log1p(segment.count) / Math.log1p(heat.max) };
+          features.push({ ...feature, properties });
+          break;
+        }
+      }
+    }
+    source.setData(this.toLngLatFC(features));
   }
 
   private updateLineSource() {

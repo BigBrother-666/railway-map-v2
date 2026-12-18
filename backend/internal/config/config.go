@@ -218,6 +218,7 @@ type DBConfig struct {
 }
 
 type FrontendConfig struct {
+	HeatmapDays    int    `yaml:"heatmapDays" json:"heatmapDays"` // 0 表示全部已结算历史
 	RealtimeWSPath string `yaml:"realtimeWsPath" json:"realtimeWsPath"`
 	DefaultWorld   string `yaml:"defaultWorld" json:"defaultWorld"`
 	CurrencyName   string `yaml:"currencyName" json:"currencyName"`

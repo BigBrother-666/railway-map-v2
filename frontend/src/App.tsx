@@ -1,5 +1,6 @@
 import { InterfaceTheme } from './components/ui/Controls';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { HeatLegend, useHeatmap } from './components/Heatmap';
 import { useStore } from './store/useStore';
 import { useRealtime } from './api/realtime';
 import { MapView } from './components/MapView';
@@ -13,6 +14,8 @@ import { consumeLoginResult } from './login';
 
 export function App() {
   const { choice, setChoice, theme } = useTheme();
+  const [heatEnabled, setHeatEnabled] = useState(false);
+  const heat = useHeatmap(heatEnabled);
 
   useEffect(() => {
     document.documentElement.dataset.mapTheme = theme;
@@ -47,9 +50,10 @@ export function App() {
   return (
     <InterfaceTheme theme={theme}>
       <div className="app">
-        <TopBar themeChoice={choice} setTheme={setChoice} />
+        <TopBar themeChoice={choice} setTheme={setChoice} heatEnabled={heatEnabled} toggleHeat={() => setHeatEnabled(v => !v)} />
         <div className="app-body" data-panel={panel}>
-          <MapView theme={theme} panelRef={panelRef} />
+          <MapView theme={theme} panelRef={panelRef} heat={heat.data} />
+          {heatEnabled && <HeatLegend {...heat} />}
           <LeftSidebar panelRef={panelRef} />
 
           <MapSearch />

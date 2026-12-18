@@ -25,6 +25,7 @@ export const FRONTEND_GROUPS: GroupDef[] = [
     title: '基础',
     fields: [
       { path: 'currencyName', label: '货币名称', type: 'text', help: '票价展示使用的货币名称' },
+      { path: 'heatmapDays', label: '热力图覆盖天数', type: 'number', min: 0, step: 1, help: '按乘车结束时间统计；0 表示全部历史' },
       { path: 'themeColor', label: '主题色', type: 'color', help: '地图页按钮、高亮等强调色' },
       {
         path: 'defaultPricePerKm',

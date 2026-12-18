@@ -1,4 +1,27 @@
 /* MapView 地图画布、缩放按钮与署名。右下控件随抽屉位置避让。 */
+.heat-legend {
+  position: absolute;
+  bottom: 24px;
+  left: 12px;
+  z-index: 2;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--surface-shadow);
+  font-size: 12px;
+}
+.heat-legend small { color: var(--muted); }
+.heat-ramp { height: 6px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, #fcae91, #ef3b2c, #a50f15); }
+.heat-scale { display: flex; justify-content: space-between; }
+.maplibregl-popup-content { color: #242424; }
+@media (min-width: 641px) {
+  .app-body[data-panel='open'] .heat-legend { left: calc(var(--panel-width) + 12px); }
+}
+@media (max-width: 640px) {
+  .app-body[data-panel='open'] .heat-legend { bottom: calc(var(--drawer-height) + 8px); }
+  .app-body[data-panel='collapsed'] .heat-legend { bottom: calc(var(--handle-height) + 12px); }
+}
 .app .maplibregl-ctrl-group,
 .app .maplibregl-ctrl-attrib {
   background: var(--panel);

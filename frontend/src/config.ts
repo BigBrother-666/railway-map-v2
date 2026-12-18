@@ -8,6 +8,7 @@ export const CONTACT_SYSTEM_ID = 'contact';
 const DEFAULT_CONFIG: FrontendConfig = {
   realtimeWsPath: '/api/v1/realtime',
   defaultWorld: 'world1',
+  heatmapDays: 0,
   currencyName: '帕元',
   themeColor: '#ffd400',
   worldTiles: { world1: { zoom: 14 } },

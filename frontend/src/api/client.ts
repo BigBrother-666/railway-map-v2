@@ -5,6 +5,7 @@ import { API_BASE } from '../config';
 import type {
   FeatureCollection,
   FrontendConfig,
+  Heatmap,
   Line,
   Meta,
   Player,
@@ -17,8 +18,8 @@ import type {
   Train,
 } from '../types';
 
-async function getJSON<T>(path: string): Promise<T> {
-  const resp = await fetch(`${API_BASE}${path}`, { credentials: 'include' });
+async function getJSON<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const resp = await fetch(`${API_BASE}${path}`, { credentials: 'include', signal });
   if (!resp.ok) {
     throw new ApiError(resp.status, await safeText(resp));
   }
@@ -56,7 +57,15 @@ async function safeText(resp: Response): Promise<string> {
 export const api = {
   config: () => getJSON<FrontendConfig>('/config'),
   meta: () => getJSON<Meta>('/meta'),
-  geojson: () => getJSON<FeatureCollection>('/geojson'),
+  async geojson(): Promise<FeatureCollection> {
+    const resp = await fetch(`${API_BASE}/geojson`, { credentials: 'include' });
+    if (!resp.ok) throw new ApiError(resp.status, await safeText(resp));
+    const fc: FeatureCollection = await resp.json();
+    fc.geoVersion = resp.headers.get('X-Geo-Version') ?? undefined;
+    return fc;
+  },
+  heatmap: (world: string, signal: AbortSignal) =>
+    getJSON<Heatmap>(`/heatmap?world=${encodeURIComponent(world)}`, signal),
   lines: () => getJSON<Line[]>('/lines'),
   systems: () => getJSON<RailwaySystem[]>('/systems'),
   /** 车站别名映射与站组。 */

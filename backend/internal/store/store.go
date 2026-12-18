@@ -408,6 +408,9 @@ func (s *Store) migrateCommon(geomType, eventIDType, lineIDsType string) error {
 	if err := s.ensureIndex("ride_events", "idx_ride_events_train", "train_id", false); err != nil {
 		return err
 	}
+	if err := s.ensureIndex("ride_history", "idx_ride_history_ended", "ended_at", false); err != nil {
+		return err
+	}
 	return s.backfillRideEventPlayers()
 }
 
