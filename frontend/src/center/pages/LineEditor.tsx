@@ -1,3 +1,6 @@
+import { Action, Tool } from '../../components/ui/Controls';
+import { X, ArrowUp, ArrowDown } from 'lucide-react';
+import { NoticeEditor } from './NoticeEditor';
 /** 线路编辑弹窗：结构化编辑车站列表（折返 / 转线）与进出站提示，保存后由插件校验并重载线路配置。 */
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../../api/client';
@@ -15,7 +18,7 @@ import {
 } from '../lineFormat';
 import type { PrivateLine, ProfileSystem } from '../types';
 import { toCenterError } from '../ui';
-import { EditModalFrame } from './System';
+import { EditModalFrame } from '../EditModalFrame';
 
 const BOSSBAR_COLORS = ['', 'PINK', 'BLUE', 'RED', 'GREEN', 'YELLOW', 'PURPLE', 'WHITE'];
 
@@ -43,10 +46,13 @@ export function LineEditor({
   // 全部线路 → 车站名（本系统线路以私有配置为准，去掉折返标记与末项转线目标）
   const lineIndex = useMemo(() => {
     const map = new Map<string, { id: string; name: string; systemId: string; stations: string[] }>();
-    for (const l of globalLines ?? []) map.set(l.id, { id: l.id, name: l.name, systemId: l.systemId, stations: l.stations });
+    for (const l of globalLines ?? [])
+      map.set(l.id, { id: l.id, name: l.name, systemId: l.systemId, stations: l.stations });
     const ids = [...new Set([...map.keys(), ...allLines.map((l) => l.id)])];
     for (const l of allLines) {
-      const names = parseStations(l.bossbarStations, l.id, ids).stations.map((s) => s.name.trim()).filter(Boolean);
+      const names = parseStations(l.bossbarStations, l.id, ids)
+        .stations.map((s) => s.name.trim())
+        .filter(Boolean);
       map.set(l.id, { id: l.id, name: l.name, systemId: l.systemId, stations: names });
     }
     return map;
@@ -170,12 +176,20 @@ export function LineEditor({
                 onChange={(e) => setColor(e.target.value)}
                 aria-label="选择线路颜色"
               />
-              <input className={`c-input c-mono ${bad('color')}`} value={color} onChange={(e) => setColor(e.target.value)} />
+              <input
+                className={`c-input c-mono ${bad('color')}`}
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+              />
             </div>
           </label>
           <label className="c-field">
             <span className="c-label">所属铁路系统</span>
-            <select className={`c-input ${bad('systemId')}`} value={systemId} onChange={(e) => setSystemId(e.target.value)}>
+            <select
+              className={`c-input ${bad('systemId')}`}
+              value={systemId}
+              onChange={(e) => setSystemId(e.target.value)}
+            >
               {!systems.some((s) => s.id === systemId) && <option value={systemId}>{systemId}</option>}
               {systems.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -207,40 +221,56 @@ export function LineEditor({
                 <input
                   type="checkbox"
                   checked={st.reverse}
-                  onChange={(e) => setStations(stations.map((x, k) => (k === i ? { ...x, reverse: e.target.checked } : x)))}
+                  onChange={(e) =>
+                    setStations(stations.map((x, k) => (k === i ? { ...x, reverse: e.target.checked } : x)))
+                  }
                 />
                 折返
               </label>
-              <button type="button" className="c-icon-btn" onClick={() => move(i, -1)} aria-label="上移" disabled={i === 0}>
-                ↑
-              </button>
-              <button
+              <Tool
+                type="button"
+                className="c-icon-btn"
+                onClick={() => move(i, -1)}
+                aria-label="上移"
+                disabled={i === 0}
+              >
+                <ArrowUp size={18} aria-hidden />
+              </Tool>
+              <Tool
                 type="button"
                 className="c-icon-btn"
                 onClick={() => move(i, 1)}
                 aria-label="下移"
                 disabled={i === stations.length - 1}
               >
-                ↓
-              </button>
-              <button
+                <ArrowDown size={18} aria-hidden />
+              </Tool>
+              <Tool
                 type="button"
                 className="c-icon-btn"
                 onClick={() => setStations(stations.filter((_, k) => k !== i))}
                 aria-label="删除该站"
               >
-                ✕
-              </button>
+                <X size={18} aria-hidden />
+              </Tool>
             </li>
           ))}
         </ol>
-        <button type="button" className="c-btn small" onClick={() => setStations([...stations, { name: '', reverse: false }])}>
+        <Action
+          type="button"
+          className="c-btn small"
+          onClick={() => setStations([...stations, { name: '', reverse: false }])}
+        >
           + 添加车站
-        </button>
+        </Action>
         <div className="c-form-grid">
           <label className="c-field">
             <span className="c-label">到达终点后转入线路（可选）</span>
-            <select className={`c-input ${bad('nextLineId')}`} value={nextLineId} onChange={(e) => changeNextLine(e.target.value)}>
+            <select
+              className={`c-input ${bad('nextLineId')}`}
+              value={nextLineId}
+              onChange={(e) => changeNextLine(e.target.value)}
+            >
               <option value="">不转线</option>
               {groupBySystem(targets).map(([sys, list]) => (
                 <optgroup key={sys} label={sys === line.systemId ? `本系统 · ${systemName(sys)}` : systemName(sys)}>
@@ -302,7 +332,11 @@ export function LineEditor({
           </label>
           <label className="c-field">
             <span className="c-label">BossBar 颜色</span>
-            <select className={`c-input ${bad('bossbarColor')}`} value={bossbarColor} onChange={(e) => setBossbarColor(e.target.value)}>
+            <select
+              className={`c-input ${bad('bossbarColor')}`}
+              value={bossbarColor}
+              onChange={(e) => setBossbarColor(e.target.value)}
+            >
               {BOSSBAR_COLORS.map((c) => (
                 <option key={c} value={c}>
                   {c || '默认'}
@@ -313,8 +347,18 @@ export function LineEditor({
         </div>
       </fieldset>
 
-      <NoticeEditor title="进站提示" rows={noticeArrival} onChange={setNoticeArrival} invalid={err?.field === 'noticeArrival'} />
-      <NoticeEditor title="出站提示" rows={noticeDeparture} onChange={setNoticeDeparture} invalid={err?.field === 'noticeDeparture'} />
+      <NoticeEditor
+        title="进站提示"
+        rows={noticeArrival}
+        onChange={setNoticeArrival}
+        invalid={err?.field === 'noticeArrival'}
+      />
+      <NoticeEditor
+        title="出站提示"
+        rows={noticeDeparture}
+        onChange={setNoticeDeparture}
+        invalid={err?.field === 'noticeDeparture'}
+      />
       <p className="c-help">
         保存后插件会重载线路配置。若修改了车站列表，可能需要在游戏内执行 <code>/railgeo walkAll</code> 重新遍历线路。
       </p>
@@ -330,62 +374,4 @@ function groupBySystem<T extends { systemId: string }>(items: T[]): [string, T[]
     groups.set(it.systemId, g);
   }
   return [...groups.entries()];
-}
-
-function NoticeEditor({
-  title,
-  rows,
-  onChange,
-  invalid,
-}: {
-  title: string;
-  rows: NoticeRow[];
-  onChange: (r: NoticeRow[]) => void;
-  invalid: boolean;
-}) {
-  const set = (i: number, r: NoticeRow) => onChange(rows.map((x, k) => (k === i ? r : x)));
-  return (
-    <fieldset className={`c-fieldset ${invalid ? 'invalid' : ''}`}>
-      <legend>{title}（可选）</legend>
-      {rows.length === 0 && <div className="c-muted">无</div>}
-      {rows.map((r, i) => (
-        <div key={i} className="c-notice-row">
-          <select
-            className="c-input c-notice-kind"
-            value={r.kind}
-            aria-label="提示类型"
-            onChange={(e) =>
-              set(i, e.target.value === 'sound' ? { kind: 'sound', name: '', pitch: '1', volume: '1' } : { kind: 'announce', text: '' })
-            }
-          >
-            <option value="announce">文字</option>
-            <option value="sound">声音</option>
-          </select>
-          {r.kind === 'announce' ? (
-            <input
-              className="c-input"
-              value={r.text}
-              placeholder="列车即将到达 {line_color}{curr_station}站"
-              onChange={(e) => set(i, { ...r, text: e.target.value })}
-              aria-label="文字"
-            />
-          ) : (
-            <>
-              <input className="c-input" value={r.name} placeholder="block.note_block.bell" onChange={(e) => set(i, { ...r, name: e.target.value })} aria-label="声音名称" />
-              <input className="c-input c-num" value={r.pitch} inputMode="decimal" onChange={(e) => set(i, { ...r, pitch: e.target.value })} aria-label="音调" title="音调" />
-              <input className="c-input c-num" value={r.volume} inputMode="decimal" onChange={(e) => set(i, { ...r, volume: e.target.value })} aria-label="音量" title="音量" />
-            </>
-          )}
-          <button type="button" className="c-icon-btn" onClick={() => onChange(rows.filter((_, k) => k !== i))} aria-label="删除该条提示">
-            ✕
-          </button>
-        </div>
-      ))}
-      <button type="button" className="c-btn small" onClick={() => onChange([...rows, { kind: 'announce', text: '' }])}>
-        + 添加提示
-      </button>
-      <span className="c-help">文字可用占位符：{'{curr_station} {next_station} {line_name} {railway_system} {line_color}'}</span>
-      <span className="c-help">声音后的两个数字分别是 音调(0.5-2) 和 音量(0-1)</span>
-    </fieldset>
-  );
 }

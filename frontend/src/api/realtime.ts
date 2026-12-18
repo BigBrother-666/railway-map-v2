@@ -22,27 +22,7 @@ export function useRealtime(online: boolean) {
       ws = new WebSocket(`${proto}://${location.host}${getConfig().realtimeWsPath}`);
 
       ws.onmessage = (ev) => {
-        let env: WsEnvelope;
-        try {
-          env = JSON.parse(ev.data as string);
-        } catch {
-          return;
-        }
-        switch (env.type) {
-          case 'snapshot':
-          case 'update':
-            upsertTrains((env.data as Train[]) ?? []);
-            break;
-          case 'remove': {
-            const data = env.data as unknown;
-            const ids = Array.isArray(data)
-              ? data.map((d) => (typeof d === 'string' ? d : (d as { trainId: string }).trainId))
-              : [];
-            removeTrains(ids);
-            break;
-          }
-          // ping/pong：浏览器自动处理，无需应答
-        }
+        handleTrainMessage(ev.data, upsertTrains, removeTrains);
       };
 
       ws.onclose = () => {
@@ -58,4 +38,32 @@ export function useRealtime(online: boolean) {
       ws?.close();
     };
   }, [online, upsertTrains, removeTrains]);
+}
+
+export function handleTrainMessage(
+  raw: string,
+  upsertTrains: (trains: Train[]) => void,
+  removeTrains: (ids: string[]) => void,
+) {
+  let env: WsEnvelope;
+  try {
+    env = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  switch (env.type) {
+    case 'snapshot':
+    case 'update':
+      upsertTrains((env.data as Train[]) ?? []);
+      break;
+    case 'remove': {
+      const data = env.data as unknown;
+      const ids = Array.isArray(data)
+        ? data.map((d) => (typeof d === 'string' ? d : (d as { trainId: string }).trainId))
+        : [];
+      removeTrains(ids);
+      break;
+    }
+    // ping/pong：浏览器自动处理，无需应答
+  }
 }

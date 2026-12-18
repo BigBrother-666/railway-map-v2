@@ -1,0 +1,113 @@
+/* LeftSidebar 详情容器。宽屏从左侧滑出，窄屏从底部拖动。 */
+.sidebar-left {
+  left: 0;
+  transition: transform 0.25s ease;
+  /* 允许折叠按钮溢出到侧栏右缘外侧 */
+  overflow: visible;
+}
+/* 折叠：整体左移，只露出右缘一小条（含折叠按钮） */
+.sidebar-left.collapsed {
+  transform: translateX(calc(-100% + 14px));
+}
+/* 折叠切换按钮：贴在侧栏右缘外侧，始终可见 */
+.sidebar-collapse-btn {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 56px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 4px 0 12px rgba(0, 0, 0, 0.2);
+}
+.sidebar-collapse-btn:hover {
+  background: var(--panel-2);
+}
+.sidebar-collapse-icon {
+  transition: transform 0.25s ease;
+  display: inline-flex;
+}
+
+/* 桌面与平板横向布局 */
+@media (min-width: 641px) {
+  .sidebar-left {
+    --panel-edge: left; /* MapView 读取的遮挡方向，left 扣除左侧宽度，bottom 扣除底部高度 */
+  }
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .app .sidebar-collapse-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  /* 左侧栏 → 底部抽屉 */
+  .sidebar-left,
+  .sidebar-left.collapsed {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    --panel-edge: bottom; /* MapView 读取的遮挡方向，left 扣除左侧宽度，bottom 扣除底部高度 */
+    --travel: calc(100% - var(--handle-height) - env(safe-area-inset-bottom)); /* 最大下移距离，扣除横杠和底部安全区 */
+    --start-y: 0px; /* 手势开始前的纵向位置，展开为零，收起为最大下移距离 */
+    height: var(--drawer-height);
+    /* --drag-y 由 LeftSidebar 在拖动时写入，松手后移除，默认偏移为零。 */
+    transform: translateY(clamp(0px, calc(var(--start-y) + var(--drag-y, 0px)), var(--travel)));
+    border-radius: 16px 16px 0 0;
+    background: var(--panel);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+  }
+  .sidebar-left.collapsed {
+    --start-y: var(--travel); /* 手势开始前的纵向位置，展开为零，收起为最大下移距离 */
+  }
+  .sidebar-left:has(.sidebar-collapse-btn:active) {
+    transition: none;
+  }
+  .app .sidebar-left .sidebar-collapse-btn {
+    position: static;
+    transform: none;
+    width: 100%;
+    height: var(--handle-height);
+    min-height: 0;
+    border: none;
+    border-radius: 0;
+    background: var(--panel);
+    box-shadow: none;
+    touch-action: none;
+    cursor: grab;
+    outline-offset: -3px;
+  }
+  .sidebar-collapse-btn::before {
+    content: '';
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: 0.7;
+  }
+  .sidebar-collapse-btn:active::before {
+    opacity: 1;
+  }
+  .app .sidebar-collapse-icon {
+    display: none;
+  }
+}

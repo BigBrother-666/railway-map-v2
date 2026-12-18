@@ -1,3 +1,4 @@
+import { Tool } from './ui/Controls';
 import { useId, useMemo, useRef, useState } from 'react';
 import Fuse from 'fuse.js';
 import { Search, X } from 'lucide-react';
@@ -54,7 +55,8 @@ export function MapSearch() {
       const p = f.properties as PointProps | null;
       if (!p || p.type !== 'station' || !p.name) continue;
       const key = `station|${p.world}|${p.name}`;
-      if (!stations.has(key)) stations.set(key, { kind: 'station', key, name: p.name, nameEn: p.nameEn, world: p.world });
+      if (!stations.has(key))
+        stations.set(key, { kind: 'station', key, name: p.name, nameEn: p.nameEn, world: p.world });
     }
     out.push(...stations.values());
     return out;
@@ -106,7 +108,7 @@ export function MapSearch() {
 
   return (
     <div className={`map-search ${expanded || query ? '' : 'collapsed'}`}>
-      <button
+      <Tool
         type="button"
         className="map-search-toggle"
         aria-label="搜索线路或车站"
@@ -117,7 +119,7 @@ export function MapSearch() {
         }}
       >
         <Search size={18} strokeWidth={2.25} aria-hidden="true" />
-      </button>
+      </Tool>
       <div className="map-search-row">
         <Search className="map-search-icon" size={16} strokeWidth={2.25} aria-hidden="true" />
         <input
@@ -149,7 +151,7 @@ export function MapSearch() {
           onKeyDown={onKeyDown}
         />
         {query && (
-          <button
+          <Tool
             className="icon-btn"
             title="清除"
             aria-label="清除搜索"
@@ -160,7 +162,7 @@ export function MapSearch() {
             }}
           >
             <X size={16} aria-hidden="true" />
-          </button>
+          </Tool>
         )}
       </div>
       {showList && (

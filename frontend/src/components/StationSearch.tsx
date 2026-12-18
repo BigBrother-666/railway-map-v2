@@ -1,3 +1,5 @@
+import { Tool } from './ui/Controls';
+import { X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import Fuse from 'fuse.js';
 
@@ -28,7 +30,7 @@ export function StationSearch({
     <div className="station-search">
       <div className="station-search-row">
         <input
-          value={open ? query : value ?? ''}
+          value={open ? query : (value ?? '')}
           placeholder={placeholder}
           onFocus={() => {
             setOpen(true);
@@ -38,9 +40,9 @@ export function StationSearch({
           onChange={(e) => setQuery(e.target.value)}
         />
         {value && (
-          <button className="icon-btn" title="清除" onClick={onClear}>
-            ×
-          </button>
+          <Tool className="icon-btn" title="清除" onClick={onClear}>
+            <X size={18} aria-hidden />
+          </Tool>
         )}
       </div>
       {open && results.length > 0 && (

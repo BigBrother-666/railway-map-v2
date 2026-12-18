@@ -1,0 +1,173 @@
+/* 导航侧栏。宽屏支持折叠，窄屏使用抽屉和遮罩。 */
+.c-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-panel);
+  border-right: 1px solid var(--c-border);
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+.c-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 18px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+.c-brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: contain;
+  flex: none;
+}
+.c-nav-logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  border-radius: 3px;
+}
+.c-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.c-nav-group {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.c-nav-group-title {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--c-muted);
+  letter-spacing: 0.02em;
+}
+.c-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--c-text);
+  transition: background 0.15s;
+}
+.c-nav-link:hover {
+  background: var(--c-panel-2);
+}
+.c-nav-link.active {
+  background: var(--c-accent-soft);
+  font-weight: 600;
+}
+.c-nav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-muted);
+  font-size: 16px;
+  line-height: 1;
+}
+.c-nav-icon svg {
+  display: block;
+}
+.c-nav-link.active .c-nav-icon {
+  color: var(--c-text);
+}
+.c-nav-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-nav-tag {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--c-muted);
+  font-weight: 400;
+}
+.c-nav-back {
+  padding: 10px;
+  color: var(--c-muted) !important;
+  text-decoration: none;
+  font-size: 13px;
+}
+.c-nav-back:hover {
+  color: var(--c-text) !important;
+}
+.c-drawer-mask {
+  display: none;
+}
+.c-nav-link:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+.c-sidebar {
+  overflow-wrap: anywhere;
+}
+.c-nav-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 宽屏布局 */
+@media (min-width: 861px) {
+  .sidebar-collapsed .c-sidebar {
+    visibility: hidden;
+    padding-left: 0;
+    padding-right: 0;
+    border-right: none;
+  }
+}
+
+/* 平板及手机布局 */
+@media (max-width: 860px) {
+  .c-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    z-index: 45;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: var(--c-shadow-lg);
+  }
+  .drawer-open .c-sidebar {
+    transform: none;
+  }
+  .drawer-open .c-drawer-mask {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .center .c-nav-link {
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-sidebar {
+    padding-top: env(safe-area-inset-top);
+  }
+}

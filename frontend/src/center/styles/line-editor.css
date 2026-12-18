@@ -1,0 +1,39 @@
+/* LineEditor 站序编辑和 NoticeEditor 提示行。 */
+.c-station-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.c-station-row,
+.c-notice-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.c-station-no {
+  width: 24px;
+  text-align: right;
+  color: var(--c-muted);
+  font-size: 12px;
+  flex: none;
+}
+.c-notice-kind {
+  width: 84px;
+  flex: none;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-station-row {
+    flex-wrap: wrap;
+  }
+  .c-station-row .c-input {
+    flex: 1 1 60%;
+  }
+  .c-notice-row {
+    flex-wrap: wrap;
+  }
+}

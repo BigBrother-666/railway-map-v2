@@ -1,3 +1,5 @@
+import { Action } from './ui/Controls';
+import { TrainFront } from 'lucide-react';
 import { useState } from 'react';
 import { ThemeToggle } from './ThemeToggle';
 import type { ThemeChoice } from '../theme';
@@ -6,7 +8,13 @@ import { api } from '../api/client';
 import { avatarUrl, getConfig } from '../config';
 
 /** 顶栏：标题、世界切换、插件在线状态、登录 / 玩家信息。 */
-export function TopBar({ themeChoice, setTheme }: { themeChoice: ThemeChoice; setTheme: (choice: ThemeChoice) => void }) {
+export function TopBar({
+  themeChoice,
+  setTheme,
+}: {
+  themeChoice: ThemeChoice;
+  setTheme: (choice: ThemeChoice) => void;
+}) {
   const worlds = useStore((s) => s.worlds);
   const currentWorld = useStore((s) => s.currentWorld);
   const setWorld = useStore((s) => s.setWorld);
@@ -31,21 +39,25 @@ export function TopBar({ themeChoice, setTheme }: { themeChoice: ThemeChoice; se
   return (
     <div className="topbar">
       <div className="topbar-left">
-        <span className="brand">帕拉伦铁路线路图</span>
-        <button
+        <span className="brand">
+          <img src="/favicon.png" alt="" width={28} height={28} />
+          <span>帕拉伦铁路线路图</span>
+        </span>
+        <Action
           className="btn ghost topbar-trains-btn"
           onClick={openTrainList}
           title="实时列车列表"
           aria-label={`实时列车列表，共 ${trainCount} 列`}
         >
           <span className={`status-dot ${meta?.online ? 'online' : 'offline'}`} />
-          🚆<span className="hide-mobile"> 实时列车（{trainCount}）</span>
+          <TrainFront size={17} aria-hidden />
+          <span className="hide-mobile"> 实时列车（{trainCount}）</span>
           <span className="show-mobile">{trainCount}</span>
-        </button>
+        </Action>
       </div>
       {worlds.length > 1 && (
         <div className="topbar-center">
-          <select value={currentWorld} onChange={(e) => setWorld(e.target.value)}>
+          <select aria-label="世界" value={currentWorld} onChange={(e) => setWorld(e.target.value)}>
             {worlds.map((w) => (
               <option key={w} value={w}>
                 {w}
@@ -58,7 +70,13 @@ export function TopBar({ themeChoice, setTheme }: { themeChoice: ThemeChoice; se
         <ThemeToggle className="theme-toggle" choice={themeChoice} onChange={setTheme} />
         {player ? (
           <div className="player-menu">
-            <button className="avatar-btn" title={player.name} onClick={() => setMenuOpen((v) => !v)}>
+            <button
+              className="avatar-btn"
+              aria-label={player.name}
+              aria-expanded={menuOpen}
+              title={player.name}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
               <img src={avatarUrl(player.uuid || player.name)} alt="" />
             </button>
             {menuOpen && (
@@ -91,13 +109,15 @@ export function TopBar({ themeChoice, setTheme }: { themeChoice: ThemeChoice; se
         ) : (
           <div className="login-actions">
             {getConfig().testAuthEnabled && (
-              <button className="btn ghost" onClick={testLogin}>
+              <Action className="btn ghost" onClick={testLogin}>
                 测试登录
-              </button>
+              </Action>
             )}
-            <a className="btn primary" href={api.loginUrl()}>
-              登录
-            </a>
+            <Action asChild>
+              <a className="btn primary" href={api.loginUrl()}>
+                登录
+              </a>
+            </Action>
           </div>
         )}
       </div>

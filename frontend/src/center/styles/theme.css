@@ -1,0 +1,99 @@
+/* 个人中心主题与通用文本。变量限于 .center，深色通过 .theme-dark 覆盖。 */
+.center {
+  --c-bg: #f5f6f8; /* 个人中心页面背景 */
+  --c-panel: #ffffff; /* 卡片、弹窗和导航背景 */
+  --c-panel-2: #f0f2f5; /* 次级面板、悬停区域和图表指示背景 */
+  --c-border: #e3e6eb; /* 边框、分隔线和统计图网格线 */
+  --c-text: #1d2129; /* 标题与正文颜色 */
+  --c-muted: #6b7280; /* 辅助文字、次要图标和坐标轴颜色 */
+  --c-accent: var(--accent, #ffd400); /* 主操作和图表柱色，继承地图主题色，缺省使用黄色 */
+  --c-accent-text: #1a1a1a; /* 主按钮上的文字颜色 */
+  --c-accent-soft: rgba(255, 212, 0, 0.18); /* 选中导航及强调区域的浅底色 */
+  --c-danger: #d64545; /* 危险操作、校验失败及错误提示色 */
+  --c-danger-soft: rgba(214, 69, 69, 0.1); /* 错误标签和危险操作浅底色 */
+  --c-ok: #1f9d55; /* 成功及正常状态颜色 */
+  --c-warn: #b7791f; /* 警告文字及状态标记颜色 */
+  --c-warn-soft: rgba(183, 121, 31, 0.12); /* 警告标签和离线横幅背景 */
+  --c-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06); /* 普通卡片的轻阴影 */
+  --c-shadow-lg: 0 20px 40px rgba(16, 24, 40, 0.18); /* 弹窗、菜单和抽屉的浮层阴影 */
+  --c-radius: 10px; /* 个人中心卡片和容器圆角半径 */
+  min-height: 100dvh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  color-scheme: light;
+}
+.center.theme-dark {
+  --c-bg: #0f1115; /* 个人中心页面背景 */
+  --c-panel: #171a21; /* 卡片、弹窗和导航背景 */
+  --c-panel-2: #1f232c; /* 次级面板、悬停区域和图表指示背景 */
+  --c-border: #2a2f3a; /* 边框、分隔线和统计图网格线 */
+  --c-text: #e6e8eb; /* 标题与正文颜色 */
+  --c-muted: #8a90a0; /* 辅助文字、次要图标和坐标轴颜色 */
+  --c-accent-soft: rgba(255, 212, 0, 0.14); /* 选中导航及强调区域的浅底色 */
+  --c-danger: #f07171; /* 危险操作、校验失败及错误提示色 */
+  --c-danger-soft: rgba(240, 113, 113, 0.12); /* 错误标签和危险操作浅底色 */
+  --c-ok: #4ade80; /* 成功及正常状态颜色 */
+  --c-warn: #f6c453; /* 警告文字及状态标记颜色 */
+  --c-warn-soft: rgba(246, 196, 83, 0.12); /* 警告标签和离线横幅背景 */
+  --c-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); /* 普通卡片的轻阴影 */
+  --c-shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.5); /* 弹窗、菜单和抽屉的浮层阴影 */
+  color-scheme: dark;
+}
+html:has(.center),
+html:has(.center) body,
+html:has(.center) #root {
+  height: auto;
+  min-height: 100%;
+  background: var(--c-bg, inherit);
+}
+.center *,
+.center *::before,
+.center *::after {
+  box-sizing: border-box;
+}
+.center h1,
+.center h2,
+.center h3 {
+  margin: 0;
+}
+.center a {
+  color: inherit;
+}
+.center code,
+.c-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.c-muted {
+  color: var(--c-muted);
+}
+.c-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 280px;
+  display: inline-block;
+  vertical-align: bottom;
+}
+.c-right {
+  text-align: right;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-ellipsis {
+    max-width: 100%;
+  }
+}
+
+/* 系统要求减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .center *,
+  .center *::before,
+  .center *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

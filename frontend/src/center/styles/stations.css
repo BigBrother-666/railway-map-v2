@@ -1,0 +1,65 @@
+/* 车站组按可用宽度排列，车站别名沿用通用表格。 */
+.c-group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  /* 缩小卡片留白，操作按钮保留通用的 44px 触控高度。 */
+  .c-group-grid {
+    gap: 8px;
+    align-items: start;
+  }
+  .c-group-grid .c-card,
+  .c-station-aliases {
+    padding: 10px 12px;
+  }
+
+  /* 左侧两行信息共享右侧操作区，长名称和标签可自然折行。 */
+  .c-group-grid .c-card,
+  .c-station-aliases tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 8px;
+  }
+  .c-group-grid .c-card-head {
+    display: contents;
+  }
+  .c-group-grid .c-card-extra,
+  .c-station-aliases td.c-actions {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    width: auto;
+  }
+  .c-group-grid .c-chips {
+    gap: 4px;
+  }
+  .c-group-grid .c-chip {
+    padding: 1px 7px;
+    font-size: 12px;
+  }
+
+  /* 取消通用表格为外层 18px 内边距预留的补偿。 */
+  .c-station-aliases .c-table-wrap {
+    margin: 0;
+    padding: 0;
+  }
+  .c-station-aliases .c-card-head {
+    margin-bottom: 4px;
+  }
+  .c-station-aliases td {
+    padding: 0;
+  }
+  .c-station-aliases .c-station-name {
+    font-weight: 600;
+  }
+  .c-station-aliases .c-station-alias {
+    color: var(--c-muted);
+    font-size: 13px;
+  }
+  .c-station-aliases tr:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}

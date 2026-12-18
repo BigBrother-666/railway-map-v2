@@ -1,0 +1,29 @@
+/* Action 和 Tool 共用的按钮交互与焦点样式，地图页各组件可单独调整尺寸。 */
+.action,
+.tool {
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+.action:disabled,
+.tool:disabled {
+  cursor: not-allowed;
+}
+.tool {
+  flex-shrink: 0;
+}
+.action:focus-visible,
+.tool:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 触屏设备的默认点击区域。 */
+@media (pointer: coarse), (max-width: 640px) {
+  .action,
+  .tool {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

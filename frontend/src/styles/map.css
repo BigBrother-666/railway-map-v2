@@ -1,0 +1,64 @@
+/* MapView 地图画布、缩放按钮与署名。右下控件随抽屉位置避让。 */
+.app .maplibregl-ctrl-group,
+.app .maplibregl-ctrl-attrib {
+  background: var(--panel);
+  color: var(--text);
+}
+.app .maplibregl-ctrl-attrib a {
+  color: var(--muted);
+}
+:root[data-map-theme='dark'] .maplibregl-ctrl-icon,
+:root[data-map-theme='dark'] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+.app .maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+.app .maplibregl-ctrl-group button:hover {
+  background-color: var(--panel-2);
+}
+.map-container {
+  position: absolute;
+  inset: 0;
+}
+.app .maplibregl-ctrl-group {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--surface-shadow);
+}
+.app .maplibregl-ctrl-group button {
+  width: 38px;
+  height: 38px;
+}
+.app .maplibregl-ctrl-bottom-right {
+  bottom: env(safe-area-inset-bottom);
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .app .maplibregl-ctrl-group button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .app-body :is(.maplibregl-ctrl-group button) {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  .app .maplibregl-ctrl-group button {
+    width: var(--mobile-control);
+    height: var(--mobile-control);
+  }
+  .app .maplibregl-ctrl-group {
+    border-radius: 9px;
+  }
+  .app-body[data-panel='open'] .maplibregl-ctrl-bottom-right {
+    bottom: var(--drawer-height);
+  }
+  .app-body[data-panel='collapsed'] .maplibregl-ctrl-bottom-right {
+    bottom: calc(var(--handle-height) + env(safe-area-inset-bottom));
+  }
+}

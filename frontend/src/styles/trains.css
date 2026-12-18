@@ -1,0 +1,200 @@
+/* TrainList 实时列车卡片、运行状态、线路和乘客头像。 */
+/* 实时列车列表 */
+.train-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.train-card {
+  width: 100%;
+  flex-shrink: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+.train-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transform: translateY(-1px);
+}
+.train-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.train-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.train-badge.express {
+  background: rgba(255, 82, 82, 0.16);
+  border-color: transparent;
+  color: var(--danger-text);
+}
+.train-world {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.train-offworld {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(58, 122, 254, 0.16);
+  color: var(--info-text);
+}
+/* 列车卡：普通车所在线路（颜色竖条 + 名称） */
+.train-body-row {
+  display: flex;
+  align-items: center;
+}
+.train-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.train-line-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.train-line-bar {
+  width: 4px;
+  height: 15px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+/* 列车卡：快速车始发 → 终到（连点竖线，仿历史卡） */
+.train-route {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 3px;
+  position: relative;
+}
+.train-route::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  background: var(--border);
+}
+.train-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  z-index: 1;
+}
+.train-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--panel-2);
+}
+.train-dot.start {
+  background: #4ade80;
+}
+.train-dot.end {
+  background: #ef4444;
+}
+/* 列车卡：运行时间等键值信息行 */
+.train-info-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.train-info-label {
+  color: var(--muted);
+}
+.train-info-value {
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.train-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+  border-top: 1px solid var(--border);
+}
+.train-pill {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+/* 乘客头像：乘客: + 一排叠放的头像 */
+.train-passengers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.train-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+.train-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  margin-left: -4px;
+}
+.train-avatar:first-child {
+  margin-left: 0;
+}
+.train-passengers-empty {
+  color: var(--muted);
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .train-list {
+    gap: 8px;
+  }
+  .train-card {
+    padding: 9px 10px;
+    gap: 7px;
+  }
+  .train-avatar {
+    width: 18px;
+    height: 18px;
+  }
+}

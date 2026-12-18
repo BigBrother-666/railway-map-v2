@@ -1,0 +1,16 @@
+/* DailyBars 统计图标题、图表容器与数值提示。 */
+/* 图表 */
+.c-chart {
+  margin: 0;
+}
+.c-chart-title {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.c-chart-tip {
+  font-size: 12px;
+  color: var(--c-muted);
+  min-height: 18px;
+  font-variant-numeric: tabular-nums;
+}

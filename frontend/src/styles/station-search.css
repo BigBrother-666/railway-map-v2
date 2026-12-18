@@ -1,0 +1,79 @@
+/* StationSearch 起终点输入框和站名候选列表。 */
+/* 站名搜索 */
+.station-search {
+  position: relative;
+  margin-bottom: 8px;
+}
+.station-search-row {
+  display: flex;
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.station-search input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 8px 10px;
+  outline: none;
+}
+.station-suggest {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  z-index: 20;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.station-suggest li {
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.station-suggest li:hover {
+  background: var(--border);
+}
+.station-suggest {
+  overscroll-behavior: contain;
+}
+.station-search input {
+  min-width: 0;
+}
+.station-search-row:focus-within {
+  border-color: var(--accent);
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .station-suggest li {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .station-suggest li {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  .app .station-search input {
+    font-size: 16px;
+    padding: 5px 8px;
+  }
+  .station-search input {
+    min-height: var(--mobile-control);
+    width: 100%;
+  }
+  .station-suggest {
+    max-height: 18dvh;
+  }
+}

@@ -1,0 +1,31 @@
+/* Audit 日志筛选与分页。 */
+.c-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.c-filter {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* 平板及手机布局 */
+@media (max-width: 860px) {
+  .c-filter {
+    grid-template-columns: 1fr 1fr;
+  }
+  .c-filter .c-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

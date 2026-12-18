@@ -1,3 +1,5 @@
+import { Action, Tool } from '../../components/ui/Controls';
+import { X } from 'lucide-react';
 /** 车站组管理：组内不同名车站之间可换乘（联程票）。与游戏内 /ticketconfig editStationGroup / delStationGroup 相同。 */
 import { useMemo, useState } from 'react';
 import { centerApi, CenterError } from '../api';
@@ -15,7 +17,7 @@ import {
   useAsync,
   useNotice,
 } from '../ui';
-import { EditModalFrame } from './System';
+import { EditModalFrame } from '../EditModalFrame';
 
 export function StationGroupPage({ ctx }: { ctx: CenterContext }) {
   const { data, error, loading, reload } = useAsync(() => centerApi.stationGroups(), []);
@@ -36,9 +38,13 @@ export function StationGroupPage({ ctx }: { ctx: CenterContext }) {
         title="车站组"
         sub="同一组内的不同名车站可以互相换乘（用于联程票）。一个车站只能属于一个组。"
         actions={
-          <button className="c-btn primary" disabled={!online} onClick={() => setEdit({ group: '', stations: [], isNew: true })}>
+          <Action
+            className="c-btn primary"
+            disabled={!online}
+            onClick={() => setEdit({ group: '', stations: [], isNew: true })}
+          >
             新建车站组
-          </button>
+          </Action>
         }
       />
       <PluginOfflineBanner online={online} />
@@ -58,18 +64,26 @@ export function StationGroupPage({ ctx }: { ctx: CenterContext }) {
               title={name}
               extra={
                 <div className="c-actions">
-                  <button className="c-btn small" disabled={!online} onClick={() => setEdit({ group: name, stations, isNew: false })}>
+                  <Action
+                    className="c-btn small"
+                    disabled={!online}
+                    onClick={() => setEdit({ group: name, stations, isNew: false })}
+                  >
                     编辑
-                  </button>
-                  <button className="c-btn small danger-ghost" disabled={!online} onClick={() => setDel(name)}>
+                  </Action>
+                  <Action className="c-btn small danger-ghost" disabled={!online} onClick={() => setDel(name)}>
                     删除
-                  </button>
+                  </Action>
                 </div>
               }
             >
               <div className="c-chips">
                 {stations.map((s) => (
-                  <span key={s} className={`c-chip ${data?.stations.includes(s) ? '' : 'warn'}`} title={data?.stations.includes(s) ? undefined : '当前线路图中找不到该车站'}>
+                  <span
+                    key={s}
+                    className={`c-chip ${data?.stations.includes(s) ? '' : 'warn'}`}
+                    title={data?.stations.includes(s) ? undefined : '当前线路图中找不到该车站'}
+                  >
                     {s}
                   </span>
                 ))}
@@ -169,7 +183,13 @@ function GroupModal({
   const options = allStations.filter((s) => !stations.includes(s));
 
   return (
-    <EditModalFrame title={init.isNew ? '新建车站组' : `编辑车站组 · ${init.group}`} onClose={onClose} onSubmit={submit} busy={busy} error={err}>
+    <EditModalFrame
+      title={init.isNew ? '新建车站组' : `编辑车站组 · ${init.group}`}
+      onClose={onClose}
+      onSubmit={submit}
+      busy={busy}
+      error={err}
+    >
       <label className="c-field">
         <span className="c-label">组名</span>
         <input
@@ -187,9 +207,14 @@ function GroupModal({
             <span key={s} className={`c-chip ${owner[s] ? 'error' : allStations.includes(s) ? '' : 'warn'}`}>
               {s}
               {owner[s] && <span className="c-chip-note">已在组 {owner[s]}</span>}
-              <button type="button" className="c-chip-x" aria-label={`移除 ${s}`} onClick={() => setStations(stations.filter((x) => x !== s))}>
-                ✕
-              </button>
+              <Tool
+                type="button"
+                className="c-chip-x"
+                aria-label={`移除 ${s}`}
+                onClick={() => setStations(stations.filter((x) => x !== s))}
+              >
+                <X size={18} aria-hidden />
+              </Tool>
             </span>
           ))}
         </div>
@@ -207,16 +232,18 @@ function GroupModal({
               }
             }}
           />
-          <button type="button" className="c-btn" onClick={() => add(input)}>
+          <Action type="button" className="c-btn" onClick={() => add(input)}>
             添加
-          </button>
+          </Action>
         </div>
         <datalist id="c-group-station-options">
           {options.map((s) => (
             <option key={s} value={s} label={owner[s] ? `已在组 ${owner[s]}` : undefined} />
           ))}
         </datalist>
-        <span className="c-help">红色表示该车站已属于其它组，需先从那个组移除；黄色表示线路图中找不到该车站（仍可保存）。</span>
+        <span className="c-help">
+          红色表示该车站已属于其它组，需先从那个组移除；黄色表示线路图中找不到该车站（仍可保存）。
+        </span>
       </div>
     </EditModalFrame>
   );

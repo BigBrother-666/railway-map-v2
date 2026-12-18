@@ -1,3 +1,4 @@
+import { CircleAlert, Check } from 'lucide-react';
 import { useEffect } from 'react';
 import { useStore } from '../store/useStore';
 
@@ -16,7 +17,7 @@ export function Toast() {
 
   return (
     <div className={`toast toast-${toast.kind}`} role="status" onClick={dismissToast}>
-      <span className="toast-icon">{toast.kind === 'success' ? '✓' : '!'}</span>
+      <span className="toast-icon">{toast.kind === 'success' ? <Check size={16} /> : <CircleAlert size={16} />}</span>
       <span className="toast-message">{toast.message}</span>
     </div>
   );

@@ -1,0 +1,31 @@
+/* 地图页面外壳与共享布局尺寸。子组件继承 .app 的变量。 */
+.app {
+  display: flex;
+  flex-direction: column;
+  /* 手机浏览器地址栏伸缩时保持可视高度 */
+  height: 100dvh;
+  font-size: 14px;
+  --panel-width: 340px; /* 桌面左栏宽度，地图搜索框据此计算横向偏移 */
+  --surface-shadow: 0 2px 6px #10182814, 0 8px 28px #1018281a; /* 悬浮面板和地图控件的阴影 */
+  --surface-radius: 14px; /* 搜索框和线路浮层的圆角半径 */
+  --default-font-family: system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; /* Radix 组件默认字体栈 */
+  line-height: 1.45;
+  background: var(--panel);
+  color: var(--text);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.app-body {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app {
+    --mobile-control: 36px; /* 手机地图工具、候选行和起终点控件的最小尺寸，顶栏单独设定 */
+    --drawer-height: 50%; /* 手机抽屉占地图可用高度的比例，同时决定图层面板和缩放控件的避让距离 */
+    --handle-height: 26px; /* 抽屉拖动区域高度，也是收起后安全区上方的保留高度 */
+  }
+}

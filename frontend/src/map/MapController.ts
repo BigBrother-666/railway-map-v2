@@ -11,18 +11,18 @@ import { getConfig, CONTACT_SYSTEM_ID } from '../config';
 import { RouteGraph } from '../routing/graph';
 import { resolveRouteEdges } from '../routing/routeEdges';
 
-const SRC_LINES = 'lines';
-const SRC_STATIONS = 'stations';
-const SRC_TRAINS = 'trains';
-const SRC_ENDPOINTS = 'route-endpoints';
-const SRC_HISTORY = 'history-route';
-const SRC_WORLD_TILES = 'world-tiles';
-const LAYER_WORLD_TILES = 'world-tiles-layer';
-/** 地图画布与界面使用协调的暖灰浅色底，淡化线路混向当前背景。 */
-const MAP_COLORS = {
-  dark: { background: '#000000', text: '#eaeaea', station: '#ffffff', stroke: '#222222' },
-  light: { background: '#e8e5dc', text: '#303a3b', station: '#faf5e8', stroke: '#4b5552' },
-};
+import { computeVisibleContactEdges, computeVisibleStationIds } from './visibility';
+import {
+  installLayers,
+  SRC_LINES,
+  SRC_STATIONS,
+  SRC_TRAINS,
+  SRC_ENDPOINTS,
+  SRC_HISTORY,
+  SRC_WORLD_TILES,
+  LAYER_WORLD_TILES,
+  MAP_COLORS,
+} from './layers';
 
 interface TrainVisualState {
   train: Train;
@@ -68,7 +68,10 @@ export class MapController {
   private trainAnimFrame: number | null = null;
   private trainAnimLast = 0;
 
-  constructor(container: HTMLElement, private theme: ResolvedTheme = 'dark') {
+  constructor(
+    container: HTMLElement,
+    private theme: ResolvedTheme = 'dark',
+  ) {
     this.map = new maplibregl.Map({
       container,
       fadeDuration: 80,
@@ -85,9 +88,7 @@ export class MapController {
         version: 8,
         // 纯色底图（无外部瓦片依赖；如配置了世界瓦片，可在此扩展 raster source）
         sources: {},
-        layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': MAP_COLORS[this.theme].background } },
-        ],
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': MAP_COLORS[this.theme].background } }],
         glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
       },
       center: [0, 0],
@@ -96,7 +97,7 @@ export class MapController {
       minZoom: 0,
       attributionControl: {
         compact: true,
-        customAttribution: '© 2026 RailwayMap · by BigBrother'
+        customAttribution: '© 2026 RailwayMap · by BigBrother',
       },
     });
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
@@ -215,7 +216,7 @@ export class MapController {
    * 仅当该联络线段的 edge id 落在「可见联络线」集合内才渲染。
    */
   private visibilityFilter(): maplibregl.FilterSpecification {
-    const visibleContact = [...this.computeVisibleContactEdges()];
+    const visibleContact = [...computeVisibleContactEdges(this.fc, this.world, this.hidden)];
     return [
       'all',
       ['==', ['get', 'world'], this.world],
@@ -226,81 +227,6 @@ export class MapController {
         ['!', ['in', ['get', 'lineId'], ['literal', [...this.hidden]]]],
       ],
     ] as maplibregl.FilterSpecification;
-  }
-
-  /**
-   * 计算当前世界下应显示的联络线段 edge id 集合。
-   *
-   * 联络线两端节点通常是道岔：有的道岔本身挂在普通线路上（PointProps.lineIds，排除 contact 自身），
-   * 有的则是「纯中转道岔」——不属于任何普通线路，只作为两条联络线之间的连接点（联络线链式相连）。
-   *
-   * 规则：把「经纯中转道岔互连」的联络线段并为一组，组的边界是挂有普通线路的<b>终端节点</b>；
-   * 当且仅当该组所有终端节点都仍有可见普通线路时，整组联络线显示——任一终端的普通线路全被隐藏，则整组隐藏。
-   * 这样链中间的纯中转道岔（无普通线路）不会被误判为「不可见」而拖垮整条链。
-   */
-  private computeVisibleContactEdges(): Set<string> {
-    const result = new Set<string>();
-    if (!this.fc) return result;
-
-    // 节点 id → 关联的非联络线 lineId 列表（当前世界）
-    const nodeNormalLines = new Map<string, string[]>();
-    for (const f of this.fc.features) {
-      if (f.geometry?.type !== 'Point') continue;
-      const p = f.properties as PointProps;
-      if (p.world !== this.world || !p.id) continue;
-      nodeNormalLines.set(p.id, (p.lineIds ?? []).filter((id) => id !== CONTACT_SYSTEM_ID));
-    }
-    const hasNormalLine = (id: string) => (nodeNormalLines.get(id)?.length ?? 0) > 0;
-    // 终端节点可见：至少一条普通线路未被隐藏（与车站显隐口径一致）。
-    const terminalVisible = (id: string) =>
-      (nodeNormalLines.get(id) ?? []).some((lineId) => !this.hidden.has(lineId));
-
-    // 收集当前世界所有联络线段，并建立「节点 → 关联联络线段索引」邻接。
-    const contactEdges: { id: string; from: string; to: string }[] = [];
-    const nodeContactEdges = new Map<string, number[]>();
-    for (const f of this.fc.features) {
-      if (f.geometry?.type !== 'LineString') continue;
-      const l = f.properties as LineStringProps;
-      if (l.lineId !== CONTACT_SYSTEM_ID || l.world !== this.world || !l.id) continue;
-      const idx = contactEdges.length;
-      contactEdges.push({ id: l.id, from: l.from, to: l.to });
-      for (const n of [l.from, l.to]) {
-        const arr = nodeContactEdges.get(n) ?? [];
-        arr.push(idx);
-        nodeContactEdges.set(n, arr);
-      }
-    }
-
-    // 逐组 BFS：只经纯中转道岔（无普通线路）跨到相邻联络线段，终端节点作为边界不跨越。
-    const visited = new Array(contactEdges.length).fill(false);
-    for (let start = 0; start < contactEdges.length; start++) {
-      if (visited[start]) continue;
-      const group: number[] = [];
-      const terminals = new Set<string>();
-      const stack = [start];
-      visited[start] = true;
-      while (stack.length) {
-        const ei = stack.pop() as number;
-        group.push(ei);
-        const e = contactEdges[ei];
-        for (const n of [e.from, e.to]) {
-          if (hasNormalLine(n)) {
-            terminals.add(n); // 终端：不再向外扩散
-            continue;
-          }
-          for (const adj of nodeContactEdges.get(n) ?? []) {
-            if (!visited[adj]) {
-              visited[adj] = true;
-              stack.push(adj);
-            }
-          }
-        }
-      }
-      // 组可见：存在终端且所有终端仍有可见普通线路。
-      const groupVisible = terminals.size > 0 && [...terminals].every((n) => terminalVisible(n));
-      if (groupVisible) for (const ei of group) result.add(contactEdges[ei].id);
-    }
-    return result;
   }
 
   /**
@@ -315,35 +241,6 @@ export class MapController {
       ? (['all', this.visibilityFilter(), ['in', ['get', 'id'], ['literal', edges]]] as maplibregl.FilterSpecification)
       : (['==', ['get', 'id'], '__none__'] as maplibregl.FilterSpecification);
     this.map.setFilter('lines-highlight', highlightFilter);
-  }
-
-  /** 当前世界下，仍有至少一条可见线路连接的车站节点 id。 */
-  private computeVisibleStationIds(): Set<string> {
-    const result = new Set<string>();
-    if (!this.fc) return result;
-    // 该世界所有车站节点 id
-    const stationIds = new Set<string>();
-    for (const f of this.fc.features) {
-      if (f.geometry?.type !== 'Point') continue;
-      const p = f.properties as PointProps;
-      if (p.type === 'station' && p.world === this.world && p.id) stationIds.add(p.id);
-    }
-    // 联络线段不受 hiddenLines 直接控制，其可见性由 computeVisibleContactEdges 单独判定；
-    // 若沿用 hidden.has(contact)（恒 false）会把联络线当作永远可见的边，导致普通线路全隐藏后
-    // 仅靠联络线相连的孤立车站不消失（问题 3）。故用可见联络线集合判断这类边。
-    const visibleContact = this.computeVisibleContactEdges();
-    // 遍历可见边，把端点是车站的标记为可见
-    for (const f of this.fc.features) {
-      if (f.geometry?.type !== 'LineString') continue;
-      const l = f.properties as LineStringProps;
-      if (l.world !== this.world) continue;
-      const visible =
-        l.lineId === CONTACT_SYSTEM_ID ? visibleContact.has(l.id) : !this.hidden.has(l.lineId);
-      if (!visible) continue;
-      if (stationIds.has(l.from)) result.add(l.from);
-      if (stationIds.has(l.to)) result.add(l.to);
-    }
-    return result;
   }
 
   /**
@@ -699,134 +596,8 @@ export class MapController {
 
   private ensureSources() {
     if (this.map.getSource(SRC_LINES)) return;
-    const empty: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] };
-    // GeoJSON source 会在内部按瓦片切分：默认 tolerance(0.375) 的简化会在高缩放抹掉细短线段，
-    // 默认 maxzoom(18) 之上靠 overzoom 拉伸、落在瓦片 buffer 外的短段会被裁掉——
-    // 表现为「放大到一定级别少量线段消失、缩小又出现」。故对线路关闭简化并抬高 maxzoom + 加大 buffer。
-    this.map.addSource(SRC_LINES, { type: 'geojson', data: empty, tolerance: 0, maxzoom: 24, buffer: 512 });
-    this.map.addSource(SRC_STATIONS, { type: 'geojson', data: empty, maxzoom: 24, buffer: 512 });
-    this.map.addSource(SRC_TRAINS, { type: 'geojson', data: empty });
-    this.map.addSource(SRC_ENDPOINTS, { type: 'geojson', data: empty });
-    this.map.addSource(SRC_HISTORY, { type: 'geojson', data: empty, tolerance: 0, maxzoom: 24, buffer: 512 });
-
-    // 线路（按 layer 排序叠层；color 来自属性；固定像素线宽，不随 zoom / 坐标缩放变）
-    this.map.addLayer({
-      id: 'lines-layer',
-      type: 'line',
-      source: SRC_LINES,
-      layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'layer'] },
-      paint: {
-        'line-color': ['coalesce', ['get', 'color'], '#888888'],
-        'line-width': getConfig().mapStyle.lineWidth,
-        'line-opacity': getConfig().mapStyle.lineOpacity,
-      },
-    });
-    // 高亮路线：复用 lines source，按 edge id 过滤，用线路本身颜色、更粗（问题 2）
-    this.map.addLayer({
-      id: 'lines-highlight',
-      type: 'line',
-      source: SRC_LINES,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': ['coalesce', ['get', 'color'], '#888888'],
-        'line-width': getConfig().mapStyle.highlightWidth,
-      },
-      filter: ['==', ['get', 'id'], '__none__'],
-    });
-    // 乘车历史坐标快照（geojson 已无法还原历史路线时使用），样式与 lines-highlight 一致
-    this.map.addLayer({
-      id: 'history-route-layer',
-      type: 'line',
-      source: SRC_HISTORY,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': ['coalesce', ['get', 'color'], '#888888'],
-        'line-width': getConfig().mapStyle.highlightWidth,
-      },
-    });
-    // 车站圆点（固定像素半径）；高亮线路时非高亮车站按 dim 标记淡化（透明度取 config.dimOpacity）。
-    const dim = getConfig().mapStyle.dimOpacity;
-    const stationOpacity: maplibregl.DataDrivenPropertyValueSpecification<number> = [
-      'case',
-      ['get', 'dim'],
-      dim,
-      1,
-    ];
-    this.map.addLayer({
-      id: 'stations-layer',
-      type: 'circle',
-      source: SRC_STATIONS,
-      paint: {
-        'circle-radius': getConfig().mapStyle.stationRadius,
-        'circle-color': MAP_COLORS[this.theme].station,
-        'circle-stroke-color': MAP_COLORS[this.theme].stroke,
-        'circle-stroke-width': getConfig().mapStyle.stationStrokeWidth,
-        'circle-opacity': stationOpacity,
-        'circle-stroke-opacity': stationOpacity,
-      },
-    });
-    // 车站名
-    this.map.addLayer({
-      id: 'stations-label',
-      type: 'symbol',
-      source: SRC_STATIONS,
-      layout: {
-        'text-field': stationLabelField(),
-        'text-size': getConfig().mapStyle.stationTextSize,
-        'text-justify': 'center',
-        'text-offset': [0, 0.6],
-        'text-anchor': 'top',
-        // 碰撞优先级：sort-key 小者优先占位。非淡化（高亮线路上）站名给 0，淡化站名给 1，
-        // 使同名的高亮 label 抢占、透明 label 让位，避免高亮站名被透明副本盖成透明。
-        'symbol-sort-key': ['case', ['get', 'dim'], 1, 0],
-      },
-      paint: {
-        'text-color': MAP_COLORS[this.theme].text,
-        'text-halo-color': MAP_COLORS[this.theme].background,
-        'text-halo-width': 1.2,
-        'text-opacity': stationOpacity,
-      },
-    });
-    this.map.addLayer({
-      id: 'route-endpoints-layer',
-      type: 'circle',
-      source: SRC_ENDPOINTS,
-      paint: {
-        'circle-radius': getConfig().mapStyle.stationRadius + 2,
-        'circle-color': ['case', ['==', ['get', 'role'], 'start'], '#2fbf71', '#ef4444'],
-        'circle-stroke-color': '#ffffff',
-        'circle-stroke-width': 2,
-      },
-    });
-    // 列车：可配置图标（直达 / 普通各一），按 express 选用
-    this.registerTrainIcons();
-    this.map.addLayer({
-      id: 'trains-layer',
-      type: 'symbol',
-      source: SRC_TRAINS,
-      layout: {
-        'icon-image': ['case', ['get', 'express'], 'train-express', 'train-normal'],
-        'icon-size': getConfig().mapStyle.trainIconSize,
-        'icon-allow-overlap': true,
-        'icon-rotate': ['get', 'yaw'],
-        'icon-rotation-alignment': 'map',
-      },
-    });
-
+    installLayers(this.map, this.theme);
     this.bindEvents();
-  }
-
-  /** 注册列车图标（SVG/PNG → ImageBitmap → map.addImage）。 */
-  private registerTrainIcons() {
-    const load = (name: string, url: string) => {
-      const img = new Image();
-      img.onload = () => {
-        if (!this.map.hasImage(name)) this.map.addImage(name, img);
-      };
-      img.src = url;
-    };
-    load('train-express', getConfig().trainIcons.express);
-    load('train-normal', getConfig().trainIcons.normal);
   }
 
   private bindEvents() {
@@ -885,7 +656,13 @@ export class MapController {
       // 重叠处是不透明像素直接覆盖、不再累加 alpha，避免「半透明叠加变实」（改善项）。
       .map((f) => {
         const p = f.properties as LineStringProps;
-        return { ...f, properties: { ...p, dimColor: mixTowardBg(p.color, getConfig().mapStyle.dimOpacity, MAP_COLORS[this.theme].background) } };
+        return {
+          ...f,
+          properties: {
+            ...p,
+            dimColor: mixTowardBg(p.color, getConfig().mapStyle.dimOpacity, MAP_COLORS[this.theme].background),
+          },
+        };
       });
     (this.map.getSource(SRC_LINES) as maplibregl.GeoJSONSource)?.setData(this.toLngLatFC(lineFeats));
   }
@@ -917,17 +694,11 @@ export class MapController {
       paint: { 'raster-opacity': tile.opacity ?? 1 },
     };
     if (tile.minZoom !== undefined) layer.minzoom = tile.minZoom;
-    this.map.addLayer(
-      layer,
-      this.map.getLayer('lines-layer') ? 'lines-layer' : undefined,
-    );
+    this.map.addLayer(layer, this.map.getLayer('lines-layer') ? 'lines-layer' : undefined);
   }
 
   /** 给车站要素写入 dim 标记（不改动其它属性）。 */
-  private setDim(
-    f: FeatureCollection['features'][number],
-    dim: boolean,
-  ): FeatureCollection['features'][number] {
+  private setDim(f: FeatureCollection['features'][number], dim: boolean): FeatureCollection['features'][number] {
     const p = f.properties as PointProps;
     return { ...f, properties: { ...p, dim } } as FeatureCollection['features'][number];
   }
@@ -935,7 +706,7 @@ export class MapController {
   private updateStationSource() {
     if (!this.fc || !this.map.getSource(SRC_STATIONS)) return;
     const source = this.map.getSource(SRC_STATIONS) as maplibregl.GeoJSONSource;
-    const visibleStationIds = this.computeVisibleStationIds();
+    const visibleStationIds = computeVisibleStationIds(this.fc, this.world, this.hidden);
     const stationFeats = this.fc.features.filter((f) => {
       if (f.geometry?.type !== 'Point') return false;
       const p = f.properties as PointProps;
@@ -1037,7 +808,10 @@ export class MapController {
           return {
             type: 'Feature',
             properties: f.properties,
-            geometry: { type: 'LineString', coordinates: gameLineToLngLat((f.geometry as GeoJSON.LineString).coordinates as number[][], this.world) },
+            geometry: {
+              type: 'LineString',
+              coordinates: gameLineToLngLat((f.geometry as GeoJSON.LineString).coordinates as number[][], this.world),
+            },
           };
         }
         const c = (f.geometry as GeoJSON.Point).coordinates;
@@ -1207,36 +981,6 @@ function absoluteTileUrl(url: string): string {
   return url.startsWith('/') && !url.startsWith('//') ? window.location.origin + url : url;
 }
 
-/**
- * 把颜色 hex 按 alpha 混向底图背景色，返回不透明 #rrggbb。
- * out = color*alpha + bg*(1-alpha)。用不透明淡化色替代半透明，重叠处不再叠加变实。
- */
-/** 车站图层 symbol layout 的类型（maplibre 未单独导出 SymbolLayerSpecification）。 */
-type SymbolLayout = NonNullable<Extract<maplibregl.LayerSpecification, { type: 'symbol' }>['layout']>;
-
-/**
- * 车站名 text-field 表达式：有别名时第一行中文、第二行英文（按 stationEnTextSize / stationTextSize 缩放）；
- * 无别名（缺失或空串）时只显示中文名，避免多出一行空白。
- */
-function stationLabelField(): SymbolLayout['text-field'] {
-  const { stationTextSize, stationEnTextSize } = getConfig().mapStyle;
-  const enScale = stationTextSize > 0 ? stationEnTextSize / stationTextSize : 1;
-  return [
-    'case',
-    ['all', ['has', 'nameEn'], ['!=', ['to-string', ['get', 'nameEn']], '']],
-    [
-      'format',
-      ['to-string', ['get', 'name']],
-      {},
-      '\n',
-      {},
-      ['to-string', ['get', 'nameEn']],
-      { 'font-scale': enScale },
-    ],
-    ['get', 'name'],
-  ] as SymbolLayout['text-field'];
-}
-
 function lerpAngle(from: number, to: number, alpha: number): number {
   return from + angleDelta(from, to) * alpha;
 }
@@ -1245,6 +989,10 @@ function angleDelta(from: number, to: number): number {
   return ((((to - from) % 360) + 540) % 360) - 180;
 }
 
+/**
+ * 把颜色 hex 按 alpha 混向底图背景色，返回不透明 #rrggbb。
+ * out = color*alpha + bg*(1-alpha)。用不透明淡化色替代半透明，重叠处不再叠加变实。
+ */
 function mixTowardBg(hex: string | undefined, alpha: number, background: string): string {
   const bg = parseHex(background)!;
   const rgb = parseHex(hex);
@@ -1261,7 +1009,11 @@ function mixTowardBg(hex: string | undefined, alpha: number, background: string)
 function parseHex(hex: string | undefined): [number, number, number] | null {
   if (!hex) return null;
   let h = hex.replace('#', '').trim();
-  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (h.length === 3)
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('');
   if (h.length !== 6 || /[^0-9a-fA-F]/.test(h)) return null;
   return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }

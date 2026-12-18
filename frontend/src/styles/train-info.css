@@ -1,0 +1,53 @@
+/* TrainInfo 跟踪按钮和乘客列表。 */
+.passenger-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.passenger-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 8px 3px 3px;
+  font-size: 12px;
+}
+.passenger-pill img {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.track-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.track-btn:hover {
+  background: var(--panel-2);
+}
+.track-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .app-body :is(.track-btn) {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+}

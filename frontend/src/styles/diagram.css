@@ -1,0 +1,125 @@
+/* LineRouteDiagram 与 ExpressRouteDiagram 线路示意图、站点文字和列车标记。 */
+:root {
+  --diagram-dot: #f5f7fb; /* 示意图站点圆点颜色 */
+  --diagram-text: #dce2ee; /* 示意图站名文字颜色 */
+  --diagram-halo: rgba(0, 0, 0, 0.72); /* 站名外围描边，隔开文字与轨道 */
+  --diagram-muted: rgba(220, 226, 238, 0.5); /* 快速车中途站的弱化文字色 */
+}
+:root[data-map-theme='light'] {
+  --diagram-dot: #faf5e8; /* 示意图站点圆点颜色 */
+  --diagram-text: #182538; /* 示意图站名文字颜色 */
+  --diagram-halo: #ffffff; /* 站名外围描边，隔开文字与轨道 */
+  --diagram-muted: #737a73; /* 快速车中途站的弱化文字色 */
+}
+
+.route-diagram-section {
+  margin-bottom: 4px;
+}
+.route-diagram-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.route-diagram-card.ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.route-diagram-card.folded {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.route-diagram {
+  position: relative;
+  width: 100%;
+}
+.route-diagram-folded {
+  width: 268px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.route-diagram-straight {
+  max-width: 100%;
+  margin: 0 auto;
+}
+.route-diagram-track {
+  position: absolute;
+  left: 36px;
+  top: 18px;
+  bottom: 18px;
+  width: 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+.route-diagram-dot-svg {
+  fill: var(--diagram-dot);
+  stroke: var(--panel);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+}
+.route-diagram-station-text {
+  fill: var(--diagram-text);
+  font-size: 12px;
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: var(--diagram-halo);
+  stroke-width: 3px;
+  /* 父级 svg 禁用了指针事件，这里单独开启以便悬停显示完整站名（<title>） */
+  pointer-events: auto;
+  cursor: default;
+}
+.route-diagram-station-text.ring {
+  font-size: 11px;
+}
+.route-diagram-station-text-en {
+  fill: var(--muted);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+.route-diagram-path-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.route-diagram-train {
+  position: absolute;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+  cursor: pointer;
+}
+.route-diagram-empty {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+/* 快速车路线图：中途站小圆点与站名（弱化显示） */
+.route-diagram-tick-svg {
+  fill: var(--diagram-muted);
+  stroke: var(--diagram-halo);
+  stroke-width: 1;
+  pointer-events: none;
+}
+.route-diagram-station-text.muted {
+  fill: var(--diagram-muted);
+  font-size: 11px;
+  font-weight: 500;
+  stroke: var(--diagram-halo);
+  stroke-width: 2px;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .route-diagram-card {
+    padding: 9px 10px;
+    gap: 7px;
+  }
+}

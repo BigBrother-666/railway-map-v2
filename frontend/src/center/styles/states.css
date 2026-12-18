@@ -1,0 +1,89 @@
+/* 加载骨架、空状态、错误、离线提示和临时通知。 */
+/* 状态 */
+.c-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0;
+}
+.c-skeleton-row {
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--c-panel-2), var(--c-border), var(--c-panel-2));
+  background-size: 200% 100%;
+  animation: c-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes c-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+.c-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 16px;
+  text-align: center;
+}
+.c-state-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-panel-2);
+  color: var(--c-muted);
+  font-weight: 700;
+}
+.c-state.error .c-state-icon {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+}
+.c-state-title {
+  font-weight: 600;
+}
+.c-state-hint {
+  color: var(--c-muted);
+  max-width: 420px;
+}
+.c-banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.c-banner.warn {
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+  border: 1px solid color-mix(in srgb, var(--c-warn) 30%, transparent);
+}
+.c-notice {
+  position: fixed;
+  top: 68px;
+  right: 24px;
+  z-index: 60;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 8px;
+  box-shadow: var(--c-shadow-lg);
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-left: 4px solid var(--c-ok);
+  cursor: pointer;
+  animation: c-pop 0.18s ease-out;
+}
+.c-notice.error {
+  border-left-color: var(--c-danger);
+}
+.c-notice.warn {
+  border-left-color: var(--c-warn);
+}
+@keyframes c-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

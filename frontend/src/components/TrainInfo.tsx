@@ -1,3 +1,5 @@
+import { Action, Tool } from './ui/Controls';
+import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { avatarUrl } from '../config';
@@ -19,10 +21,8 @@ export function TrainInfo() {
   // 快速车：把其 routeNodeIds 作为临时高亮（复用候选高亮通道）。
   // 依赖 trainId + 路线内容而非整个 train 对象，避免位置刷新反复触发路线框选。
   const routeKey =
-    train?.express && train.routeNodeIds && train.routeNodeIds.length > 1
-      ? train.routeNodeIds.join(',')
-      : '';
-  const lineKey = routeKey ? train?.routeLineIds?.join(',') ?? '' : '';
+    train?.express && train.routeNodeIds && train.routeNodeIds.length > 1 ? train.routeNodeIds.join(',') : '';
+  const lineKey = routeKey ? (train?.routeLineIds?.join(',') ?? '') : '';
   useEffect(() => {
     if (routeKey) {
       useStore.setState({
@@ -50,11 +50,10 @@ export function TrainInfo() {
 
   if (!train) return null;
 
-  const route = train.express ? train.routeNodeIds ?? [] : [];
-  const startStation = route.length > 0 ? graph?.firstStationName(route) ?? null : null;
-  const endStation =
-    route.length > 0 ? graph?.firstStationName(route, true) ?? null : train.destination ?? null;
-  const currentLine = !train.express && train.lineId ? lines.find((line) => line.id === train.lineId) ?? null : null;
+  const route = train.express ? (train.routeNodeIds ?? []) : [];
+  const startStation = route.length > 0 ? (graph?.firstStationName(route) ?? null) : null;
+  const endStation = route.length > 0 ? (graph?.firstStationName(route, true) ?? null) : (train.destination ?? null);
+  const currentLine = !train.express && train.lineId ? (lines.find((line) => line.id === train.lineId) ?? null) : null;
   const tracking = trackingTrainId === train.trainId;
 
   return (
@@ -62,22 +61,24 @@ export function TrainInfo() {
       <div className="panel-header">
         <h2>列车 {train.express ? '（快速车）' : '（普通车）'}</h2>
         <div className="panel-header-actions">
-          <button
+          <Action
             type="button"
             className={`track-btn ${tracking ? 'active' : ''}`}
             title={tracking ? '停止跟踪列车' : '跟踪列车'}
             onClick={() => toggleTrainTracking(train.trainId)}
           >
             {tracking ? '停止跟踪' : '跟踪'}
-          </button>
-          <button className="icon-btn" onClick={close}>
-            ×
-          </button>
+          </Action>
+          <Tool className="icon-btn" aria-label="关闭" onClick={close}>
+            <X size={18} aria-hidden />
+          </Tool>
         </div>
       </div>
       <div className="panel-body">
         <div className="panel-section info-card">
-          {currentLine && <RowButton label="所属线路" value={currentLine.name} onClick={() => clickLine(currentLine.id)} />}
+          {currentLine && (
+            <RowButton label="所属线路" value={currentLine.name} onClick={() => clickLine(currentLine.id)} />
+          )}
           <Row label="所在世界" value={train.world} />
           {train.trainName && train.trainName !== 'N/A' && <Row label="列车名称" value={train.trainName} />}
           {train.express ? (
@@ -86,9 +87,7 @@ export function TrainInfo() {
               {endStation && <Row label="终到车站" value={endStation} />}
             </>
           ) : (
-            <>
-              {train.destination && <Row label="终到站" value={train.destination} />}
-            </>
+            <>{train.destination && <Row label="终到站" value={train.destination} />}</>
           )}
           <Row label="速度" value={`${train.speedKph.toFixed(1)} km/h`} />
           <Row label="车厢数" value={String(train.cartCount)} />

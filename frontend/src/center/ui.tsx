@@ -1,42 +1,11 @@
+import { Action, Tool } from '../components/ui/Controls';
+import { X, Inbox, CircleAlert } from 'lucide-react';
+import { Dialog } from '@radix-ui/themes';
 /** 个人中心通用 UI：加载 / 空 / 错误 / 无权限状态、卡片、确认弹窗、数据加载 hook。 */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CenterError } from './api';
-
-/** 异步数据加载：返回 data / error / loading 与 reload。 */
-export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
-  const [data, setData] = useState<T | undefined>(undefined);
-  const [error, setError] = useState<CenterError | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
-  const seq = useRef(0);
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const run = useCallback(fn, deps);
-  const reload = useCallback(async () => {
-    const my = ++seq.current;
-    setLoading(true);
-    setError(undefined);
-    try {
-      const v = await run();
-      if (my === seq.current) setData(v);
-    } catch (e) {
-      if (my === seq.current) setError(toCenterError(e));
-    } finally {
-      if (my === seq.current) setLoading(false);
-    }
-  }, [run]);
-
-  useEffect(() => {
-    void reload();
-  }, [reload]);
-
-  return { data, error, loading, reload, setData };
-}
-
-export function toCenterError(e: unknown): CenterError {
-  if (e instanceof CenterError) return e;
-  return new CenterError(0, 'unknown', e instanceof Error ? e.message : String(e));
-}
-
+import { toCenterError } from './requests';
+export { useAsync, toCenterError } from './requests';
 export function Loading({ rows = 3 }: { rows?: number }) {
   return (
     <div className="c-skeleton" aria-busy="true" aria-label="加载中">
@@ -51,7 +20,7 @@ export function Empty({ title, hint, action }: { title: string; hint?: string; a
   return (
     <div className="c-state">
       <div className="c-state-icon" aria-hidden>
-        ○
+        <Inbox size={18} aria-hidden />
       </div>
       <div className="c-state-title">{title}</div>
       {hint && <div className="c-state-hint">{hint}</div>}
@@ -69,19 +38,31 @@ export function ErrorState({ error, onRetry }: { error: CenterError; onRetry?: (
     return <Empty title="内容不存在" hint="它可能已被删除，或你不在该铁路系统中。" />;
   }
   if (error.status === 401) {
-    return <Empty title="登录已过期" hint="请返回地图页重新登录。" action={<a className="c-btn primary" href="/">返回地图</a>} />;
+    return (
+      <Empty
+        title="登录已过期"
+        hint="请返回地图页重新登录。"
+        action={
+          <Action asChild>
+            <a className="c-btn primary" href="/">
+              返回地图
+            </a>
+          </Action>
+        }
+      />
+    );
   }
   return (
     <div className="c-state error" role="alert">
       <div className="c-state-icon" aria-hidden>
-        !
+        <CircleAlert size={18} aria-hidden />
       </div>
       <div className="c-state-title">加载失败</div>
       <div className="c-state-hint">{error.message}</div>
       {onRetry && (
-        <button className="c-btn" onClick={onRetry}>
+        <Action className="c-btn" onClick={onRetry}>
           重试
-        </button>
+        </Action>
       )}
     </div>
   );
@@ -140,31 +121,67 @@ export function Modal({
   children,
   footer,
   wide,
+  busy,
+  onSubmit,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  busy?: boolean;
+  onSubmit?: () => void;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const content = (
+    <>
+      <header className="c-modal-head">
+        <Dialog.Title as="h3" mb="0">
+          {title}
+        </Dialog.Title>
+        <Tool className="c-icon-btn" disabled={busy} onClick={onClose} aria-label="关闭">
+          <X size={18} aria-hidden />
+        </Tool>
+      </header>
+      <div className="c-modal-body">{children}</div>
+      {footer && <footer className="c-modal-foot">{footer}</footer>}
+    </>
+  );
   return (
-    <div className="c-modal-mask" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`c-modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        <header className="c-modal-head">
-          <h3>{title}</h3>
-          <button className="c-icon-btn" onClick={onClose} aria-label="关闭">
-            ✕
-          </button>
-        </header>
-        <div className="c-modal-body">{children}</div>
-        {footer && <footer className="c-modal-foot">{footer}</footer>}
-      </div>
-    </div>
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) onClose();
+      }}
+    >
+      <Dialog.Content
+        container={document.querySelector('.center')}
+        aria-describedby={undefined}
+        className="c-modal"
+        maxWidth={wide ? '820px' : '520px'}
+        onOpenAutoFocus={(event) => {
+          const field =
+            event.currentTarget instanceof HTMLElement &&
+            event.currentTarget.querySelector<HTMLElement>('[data-initial-focus]');
+          if (field) {
+            event.preventDefault();
+            field.focus();
+          }
+        }}
+      >
+        {onSubmit ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSubmit();
+            }}
+          >
+            {content}
+          </form>
+        ) : (
+          content
+        )}
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }
 
@@ -206,12 +223,12 @@ export function ConfirmModal({
       onClose={onClose}
       footer={
         <>
-          <button className="c-btn" onClick={onClose} disabled={busy}>
+          <Action className="c-btn" onClick={onClose} disabled={busy}>
             取消
-          </button>
-          <button className="c-btn danger" onClick={submit} disabled={!ok || busy}>
+          </Action>
+          <Action className="c-btn danger" onClick={submit} disabled={!ok || busy}>
             {busy ? '处理中…' : confirmText}
-          </button>
+          </Action>
         </>
       }
     >
@@ -221,7 +238,13 @@ export function ConfirmModal({
           <span className="c-label">
             请输入 <code>{requireInput}</code> 以确认
           </span>
-          <input className="c-input" value={input} onChange={(e) => setInput(e.target.value)} autoFocus />
+          <input
+            className="c-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            data-initial-focus
+            autoFocus
+          />
         </label>
       )}
       {err && <div className="c-form-error">{err}</div>}

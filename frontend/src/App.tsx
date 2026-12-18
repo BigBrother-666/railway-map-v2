@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { InterfaceTheme } from './components/ui/Controls';
+import { useEffect, useRef } from 'react';
 import { useStore } from './store/useStore';
 import { useRealtime } from './api/realtime';
 import { MapView } from './components/MapView';
@@ -19,6 +20,8 @@ export function App() {
       delete document.documentElement.dataset.mapTheme;
     };
   }, [theme]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panel = useStore((s) => (s.sidebar === 'idle' ? 'idle' : s.sidebarCollapsed ? 'collapsed' : 'open'));
   const init = useStore((s) => s.init);
   const loading = useStore((s) => s.loading);
   const loadError = useStore((s) => s.loadError);
@@ -42,18 +45,20 @@ export function App() {
   useRealtime(online);
 
   return (
-    <div className="app">
-      <TopBar themeChoice={choice} setTheme={setChoice} />
-      <div className="app-body">
-        <MapView theme={theme} />
-        <LeftSidebar />
-        {/* 紧跟左侧栏：CSS 用兄弟选择器按侧栏展开/折叠避让；在右侧栏之前，展开的右侧栏可盖住它 */}
-        <MapSearch />
-        <RightSidebar />
-        {loading && <div className="overlay">加载中…</div>}
-        {loadError && <div className="overlay error">加载失败：{loadError}</div>}
+    <InterfaceTheme theme={theme}>
+      <div className="app">
+        <TopBar themeChoice={choice} setTheme={setChoice} />
+        <div className="app-body" data-panel={panel}>
+          <MapView theme={theme} panelRef={panelRef} />
+          <LeftSidebar panelRef={panelRef} />
+
+          <MapSearch />
+          <RightSidebar />
+          {loading && <div className="overlay">加载中…</div>}
+          {loadError && <div className="overlay error">加载失败：{loadError}</div>}
+        </div>
+        <Toast />
       </div>
-      <Toast />
-    </div>
+    </InterfaceTheme>
   );
 }

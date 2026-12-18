@@ -5,14 +5,8 @@ import { useStore } from '../store/useStore';
 import type { ResolvedTheme } from '../theme';
 import { getConfig } from '../config';
 
-/** 左侧侧边栏宽度（与 styles.css 的 .sidebar 保持一致），用于扣除地图遮挡区域。 */
-const LEFT_SIDEBAR_WIDTH = 320;
-/** 手机端断点与底部抽屉高度占比（与 styles.css 的 @media (max-width: 640px) .sidebar-left 保持一致）。 */
-const MOBILE_QUERY = '(max-width: 640px)';
-const MOBILE_DRAWER_RATIO = 0.55;
-
 /** 地图视图：把 MapController 与全局状态连起来。 */
-export function MapView({ theme }: { theme: ResolvedTheme }) {
+export function MapView({ theme, panelRef }: { theme: ResolvedTheme; panelRef: React.RefObject<HTMLDivElement> }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<MapController | null>(null);
   const readyRef = useRef(false);
@@ -32,8 +26,6 @@ export function MapView({ theme }: { theme: ResolvedTheme }) {
   const trackingTrainId = useStore((s) => s.trackingTrainId);
   const lineFocusSeq = useStore((s) => s.lineFocusSeq);
   const stationFocus = useStore((s) => s.stationFocus);
-  const clickStation = useStore((s) => s.clickStation);
-  const selectTrain = useStore((s) => s.selectTrain);
 
   // 初始化地图（一次）
   useEffect(() => {
@@ -68,17 +60,21 @@ export function MapView({ theme }: { theme: ResolvedTheme }) {
   const sidebarShown = sidebar !== 'idle' && !sidebarCollapsed;
   useEffect(() => {
     const ctrl = ctrlRef.current;
-    const el = containerRef.current;
-    if (!ctrl || !el) return;
+    const panel = panelRef.current;
+    if (!ctrl) return;
+    if (!sidebarShown || !panel) {
+      ctrl.setInset(0, 0);
+      return;
+    }
     const apply = () => {
-      if (!sidebarShown) ctrl.setInset(0, 0);
-      else if (window.matchMedia(MOBILE_QUERY).matches) ctrl.setInset(0, Math.round(el.clientHeight * MOBILE_DRAWER_RATIO));
-      else ctrl.setInset(LEFT_SIDEBAR_WIDTH, 0);
+      const bottom = getComputedStyle(panel).getPropertyValue('--panel-edge').trim() === 'bottom';
+      ctrl.setInset(bottom ? 0 : panel.offsetWidth, bottom ? panel.offsetHeight : 0);
     };
     apply();
-    window.addEventListener('resize', apply);
-    return () => window.removeEventListener('resize', apply);
-  }, [sidebarShown]);
+    const observer = new ResizeObserver(apply);
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [sidebarShown, panelRef]);
 
   // 数据就绪
   useEffect(() => {
@@ -167,10 +163,6 @@ export function MapView({ theme }: { theme: ResolvedTheme }) {
     if (!readyRef.current || !ctrlRef.current) return;
     ctrlRef.current.setTrackingTrainId(sidebar === 'train' ? trackingTrainId : null);
   }, [trackingTrainId, sidebar, currentWorld]);
-
-  // 防 ESLint 未用告警（handlers 已在 onReady 内绑定到 getState）
-  void clickStation;
-  void selectTrain;
 
   return <div ref={containerRef} className="map-container" />;
 }

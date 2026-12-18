@@ -1,0 +1,72 @@
+/* 主题与页面基础样式。深色为默认值，浅色通过 data-map-theme 覆盖。 */
+:root {
+  --bg: #000000; /* 页面底色和地图加载前的背景 */
+  --panel: #1a1d24; /* 顶栏、浮层和抽屉主背景 */
+  --panel-2: #232733; /* 卡片、输入框和次级区域背景 */
+  --text: #eaeaea; /* 正文和标题颜色 */
+  --muted: #a3aec2; /* 辅助文字与次要图标颜色 */
+  --accent: #ffd400; /* 主操作和选中高亮色，运行时 themeColor 可覆盖 */
+  --border: #2c313d; /* 面板边框、分隔线及滚动条颜色 */
+  --scroll-hover: #3c424f; /* 鼠标悬停时的滚动条滑块颜色 */
+  --disabled-bg: #5a5a4a; /* 禁用按钮背景 */
+  --disabled-text: #999; /* 禁用按钮文字 */
+  --info-text: #7eacff; /* 路线序号等信息文字色 */
+  --warning-text: #ffd993; /* 警告及换乘提示色 */
+  --danger-text: #ff8a80; /* 错误提示色 */
+  --row-hover: rgba(255, 255, 255, 0.05); /* 列表行和图标按钮的悬停背景 */
+}
+/* 保留底图与线路色，使用中性面板。 */
+:root[data-map-theme='light'] {
+  color-scheme: light;
+  --bg: #e8e5dc; /* 页面底色和地图加载前的背景 */
+  --panel: #ffffff; /* 顶栏、浮层和抽屉主背景 */
+  --panel-2: #f2f5f8; /* 卡片、输入框和次级区域背景 */
+  --text: #182538; /* 正文和标题颜色 */
+  --muted: #536379; /* 辅助文字与次要图标颜色 */
+  --accent: #b0780c; /* 主操作和选中高亮色，运行时 themeColor 可覆盖 */
+  --border: #d8e0e8; /* 面板边框、分隔线及滚动条颜色 */
+  --scroll-hover: #aaa99c; /* 鼠标悬停时的滚动条滑块颜色 */
+  --disabled-bg: #ded9ca; /* 禁用按钮背景 */
+  --disabled-text: #77786e; /* 禁用按钮文字 */
+  --info-text: #285da1; /* 路线序号等信息文字色 */
+  --warning-text: #875711; /* 警告及换乘提示色 */
+  --danger-text: #a9342a; /* 错误提示色 */
+  --row-hover: rgba(79, 86, 69, 0.08); /* 列表行和图标按钮的悬停背景 */
+}
+:root[data-map-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+/* 滚动条：与深色主题统一，避免默认白色突兀（Firefox + WebKit） */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-hover);
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}

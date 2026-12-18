@@ -1,0 +1,78 @@
+/* 地图页通用按钮、图标与输入控件的触控尺寸。 */
+:root[data-map-theme="light"] .btn.primary {
+  background: #edc54b;
+}
+/* 按钮 */
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+}
+.btn.primary {
+  background: var(--accent);
+  color: #1a1a1a;
+  font-weight: 600;
+}
+.btn.primary:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+.app .btn {
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.app .btn.primary {
+  height: auto;
+  min-height: 34px;
+}
+.app .icon-btn:hover,
+.app .btn.ghost:hover {
+  background: var(--row-hover);
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .app .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .app input,
+  .app select {
+    font-size: 16px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app-body .lucide {
+    width: 16px;
+    height: 16px;
+  }
+  .app .app-body :is(.btn, .icon-btn) {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  .app-body .btn {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}

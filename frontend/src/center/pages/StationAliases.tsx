@@ -1,3 +1,4 @@
+import { Action } from '../../components/ui/Controls';
 /** 车站别名（英文站名）管理：与游戏内 /ticketconfig editStationAlias / delStationAlias 相同。 */
 import { useMemo, useState } from 'react';
 import { centerApi, CenterError } from '../api';
@@ -15,7 +16,7 @@ import {
   useAsync,
   useNotice,
 } from '../ui';
-import { EditModalFrame } from './System';
+import { EditModalFrame } from '../EditModalFrame';
 
 export function StationAliasPage({ ctx }: { ctx: CenterContext }) {
   const { data, error, loading, reload } = useAsync(() => centerApi.stationAliases(), []);
@@ -43,15 +44,26 @@ export function StationAliasPage({ ctx }: { ctx: CenterContext }) {
         title="车站别名"
         sub="为车站设置别名，显示在地图与游戏内。"
         actions={
-          <button className="c-btn primary" disabled={!online} onClick={() => setEdit({ station: '', english: '', isNew: true })}>
+          <Action
+            className="c-btn primary"
+            disabled={!online}
+            onClick={() => setEdit({ station: '', english: '', isNew: true })}
+          >
             新增别名
-          </button>
+          </Action>
         }
       />
       <PluginOfflineBanner online={online} />
       <Card
+        className="c-station-aliases"
         extra={
-          <input className="c-input c-search" placeholder="搜索中文或英文站名" value={q} onChange={(e) => setQ(e.target.value)} aria-label="搜索" />
+          <input
+            className="c-input c-search"
+            placeholder="搜索中文或英文站名"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="搜索"
+          />
         }
       >
         {loading && !data ? (
@@ -73,18 +85,26 @@ export function StationAliasPage({ ctx }: { ctx: CenterContext }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.station}>
-                    <td data-label="中文站名">
+                    <td className="c-station-name">
                       {r.station}
-                      {!r.exists && <span className="c-tag warn" title="当前线路图中找不到该车站">车站不存在</span>}
+                      {!r.exists && (
+                        <span className="c-tag warn" title="当前线路图中找不到该车站">
+                          车站不存在
+                        </span>
+                      )}
                     </td>
-                    <td data-label="别名">{r.english}</td>
+                    <td className="c-station-alias">{r.english}</td>
                     <td className="c-right c-actions">
-                      <button className="c-btn small" disabled={!online} onClick={() => setEdit({ station: r.station, english: r.english, isNew: false })}>
+                      <Action
+                        className="c-btn small"
+                        disabled={!online}
+                        onClick={() => setEdit({ station: r.station, english: r.english, isNew: false })}
+                      >
                         编辑
-                      </button>
-                      <button className="c-btn small danger-ghost" disabled={!online} onClick={() => setDel(r.station)}>
+                      </Action>
+                      <Action className="c-btn small danger-ghost" disabled={!online} onClick={() => setDel(r.station)}>
                         删除
-                      </button>
+                      </Action>
                     </td>
                   </tr>
                 ))}
@@ -160,7 +180,13 @@ function AliasModal({
   };
 
   return (
-    <EditModalFrame title={init.isNew ? '新增车站别名' : '编辑车站别名'} onClose={onClose} onSubmit={submit} busy={busy} error={err}>
+    <EditModalFrame
+      title={init.isNew ? '新增车站别名' : '编辑车站别名'}
+      onClose={onClose}
+      onSubmit={submit}
+      busy={busy}
+      error={err}
+    >
       <label className="c-field">
         <span className="c-label">中文站名</span>
         <input

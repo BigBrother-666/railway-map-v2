@@ -1,0 +1,57 @@
+/* Modal 与 EditModalFrame 对话框、可滚动正文和操作区。 */
+.c-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 8px;
+}
+.c-modal-head h3 {
+  font-size: 16px;
+}
+.c-modal-body {
+  padding: 8px 18px;
+  overflow-y: auto;
+}
+.c-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--c-border);
+  flex-wrap: wrap;
+}
+.c-confirm-msg p {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+.center .c-modal {
+  padding: 0;
+  max-height: calc(100dvh - 48px);
+  background: var(--c-panel);
+  color: var(--c-text);
+  box-shadow: var(--c-shadow-lg);
+}
+.c-modal,
+.c-modal > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.c-modal-body {
+  overscroll-behavior: contain;
+}
+.c-modal-head,
+.c-modal-foot {
+  flex: none;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-modal-foot {
+    padding: 10px 12px;
+  }
+  .c-modal-body {
+    padding: 8px 12px;
+  }
+}

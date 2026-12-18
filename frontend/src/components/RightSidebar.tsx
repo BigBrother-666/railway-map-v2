@@ -1,3 +1,6 @@
+import { Action, Tool } from './ui/Controls';
+import { ChevronRight, Layers } from 'lucide-react';
+import { Switch } from '@radix-ui/themes';
 import { useState } from 'react';
 import { useStore } from '../store/useStore';
 import { getConfig, CONTACT_SYSTEM_ID } from '../config';
@@ -12,18 +15,16 @@ export function RightSidebar() {
 
   if (collapsed) {
     return (
-      <button className="sidebar-right-toggle" title="展开线路显示" onClick={() => setCollapsed(false)}>
-        线路 ☰
-      </button>
+      <Action className="sidebar-right-toggle" title="展开线路显示" onClick={() => setCollapsed(false)}>
+        <Layers size={17} aria-hidden /> 线路
+      </Action>
     );
   }
 
   // 线路列表仅含当前世界的线路（世界归属由 geojson 的 LineString 反推）。
   // 没有对应 geojson 段的线路不在 lineWorlds 中，一律不显示（任务 2）；
   // 联络线（systemId===contact）也不列出，其显隐随两端节点自动联动。
-  const lines = allLines.filter(
-    (l) => l.systemId !== CONTACT_SYSTEM_ID && lineWorlds.get(l.id) === currentWorld,
-  );
+  const lines = allLines.filter((l) => l.systemId !== CONTACT_SYSTEM_ID && lineWorlds.get(l.id) === currentWorld);
 
   // 按系统分组；无系统归入「其它」
   const groups = new Map<string, { name: string; logoUrl: string | null; lines: typeof lines }>();
@@ -41,9 +42,9 @@ export function RightSidebar() {
       <div className="panel">
         <div className="panel-header">
           <h3>线路显示</h3>
-          <button className="icon-btn" title="收起" onClick={() => setCollapsed(true)}>
-            ›
-          </button>
+          <Tool className="icon-btn" title="收起" onClick={() => setCollapsed(true)}>
+            <ChevronRight size={18} aria-hidden />
+          </Tool>
         </div>
         {[...groups.entries()].map(([sid, group]) => (
           <LineGroup key={sid} sid={sid} name={group.name} logoUrl={group.logoUrl} lines={group.lines} />
@@ -76,18 +77,17 @@ function LineGroup({
     <div className="line-group">
       <div className="line-group-head">
         <button className="group-toggle" onClick={() => setExpanded((v) => !v)} title={expanded ? '收起' : '展开'}>
-          <span className={`caret ${expanded ? 'open' : ''}`}>▸</span>
+          <span className={`caret ${expanded ? 'open' : ''}`}>
+            <ChevronRight size={16} />
+          </span>
           <img className="system-logo" src={logoUrl || getConfig().defaultSystemLogo} alt="" />
           <span className="group-name">{name}</span>
         </button>
-        <label className="switch" onClick={(e) => e.stopPropagation()}>
-          <input
-            type="checkbox"
-            checked={!allHidden}
-            onChange={(e) => setSystemVisible(sid === '__other__' ? '' : sid, e.target.checked)}
-          />
-          <span className="slider" />
-        </label>
+        <Switch
+          aria-label={name + '线路显示'}
+          checked={!allHidden}
+          onCheckedChange={(visible) => setSystemVisible(sid === '__other__' ? '' : sid, visible)}
+        />
       </div>
       {expanded &&
         lines.map((l) => (

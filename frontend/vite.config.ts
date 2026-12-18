@@ -9,6 +9,7 @@ export default defineConfig({
     proxy: {
       '/api': {
         target: 'http://localhost:8080',
+        // target: 'https://railwaymap.big-brother.top',
         changeOrigin: true,
         ws: true,
       },

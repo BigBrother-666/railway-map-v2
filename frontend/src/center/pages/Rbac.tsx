@@ -1,10 +1,22 @@
+import { Action, Tool } from '../../components/ui/Controls';
+import { X } from 'lucide-react';
 /** 权限管理（RBAC）：角色与权限勾选、用户授权。后端会拒绝内置角色修改、撤销初始超管、把自己锁在外面的操作。 */
 import { useMemo, useState } from 'react';
 import { centerApi, CenterError } from '../api';
 import type { CenterContext } from '../CenterApp';
 import type { PermissionInfo, PlayerRow, Role } from '../types';
-import { Card, ConfirmModal, ErrorState, formatTime, Loading, PageHeader, toCenterError, useAsync, useNotice } from '../ui';
-import { EditModalFrame } from './System';
+import {
+  Card,
+  ConfirmModal,
+  ErrorState,
+  formatTime,
+  Loading,
+  PageHeader,
+  toCenterError,
+  useAsync,
+  useNotice,
+} from '../ui';
+import { EditModalFrame } from '../EditModalFrame';
 
 export function RbacPage({ ctx }: { ctx: CenterContext }) {
   const { data, error, loading, reload } = useAsync(() => centerApi.rbac(), []);
@@ -15,7 +27,10 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
 
   // 按玩家分组展示授权
   const users = useMemo(() => {
-    const m = new Map<string, { uuid: string; name: string; roles: { id: number; name: string; grantedAt: number }[] }>();
+    const m = new Map<
+      string,
+      { uuid: string; name: string; roles: { id: number; name: string; grantedAt: number }[] }
+    >();
     for (const u of data?.users ?? []) {
       const e = m.get(u.uuid) ?? { uuid: u.uuid, name: u.name, roles: [] };
       e.roles.push({ id: u.roleId, name: u.roleName, grantedAt: u.grantedAt });
@@ -47,7 +62,14 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
       {node}
       <PageHeader title="权限管理" sub="基于角色的访问控制：给角色分配权限，再把角色授予玩家。" />
 
-      <Card title="角色" extra={<button className="c-btn primary small" onClick={() => setEditRole('new')}>新建角色</button>}>
+      <Card
+        title="角色"
+        extra={
+          <Action className="c-btn primary small" onClick={() => setEditRole('new')}>
+            新建角色
+          </Action>
+        }
+      >
         <div className="c-table-wrap">
           <table className="c-table">
             <thead>
@@ -82,12 +104,12 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
                   <td className="c-right c-actions">
                     {!r.builtin && (
                       <>
-                        <button className="c-btn small" onClick={() => setEditRole(r)}>
+                        <Action className="c-btn small" onClick={() => setEditRole(r)}>
                           编辑
-                        </button>
-                        <button className="c-btn small danger-ghost" onClick={() => setDelRole(r)}>
+                        </Action>
+                        <Action className="c-btn small danger-ghost" onClick={() => setDelRole(r)}>
                           删除
-                        </button>
+                        </Action>
                       </>
                     )}
                   </td>
@@ -98,7 +120,14 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
         </div>
       </Card>
 
-      <Card title="用户授权" extra={<button className="c-btn primary small" onClick={() => setGranting(true)}>授予角色</button>}>
+      <Card
+        title="用户授权"
+        extra={
+          <Action className="c-btn primary small" onClick={() => setGranting(true)}>
+            授予角色
+          </Action>
+        }
+      >
         {users.length === 0 ? (
           <div className="c-muted">还没有任何授权。</div>
         ) : (
@@ -127,9 +156,13 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
                               {locked ? (
                                 <span className="c-chip-note">环境变量指定</span>
                               ) : (
-                                <button className="c-chip-x" aria-label={`撤销 ${r.name}`} onClick={() => revoke(u.uuid, r.id)}>
-                                  ✕
-                                </button>
+                                <Tool
+                                  className="c-chip-x"
+                                  aria-label={`撤销 ${r.name}`}
+                                  onClick={() => revoke(u.uuid, r.id)}
+                                >
+                                  <X size={18} aria-hidden />
+                                </Tool>
                               )}
                             </span>
                           );
@@ -156,7 +189,11 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
         <ConfirmModal
           title="删除角色"
           confirmText="删除"
-          message={<p>删除角色「{delRole.name}」？将同时撤销 {delRole.userCount} 名玩家的该角色。</p>}
+          message={
+            <p>
+              删除角色「{delRole.name}」？将同时撤销 {delRole.userCount} 名玩家的该角色。
+            </p>
+          }
           onConfirm={async () => {
             await centerApi.deleteRole(delRole.id);
             await after('角色已删除');
@@ -164,9 +201,7 @@ export function RbacPage({ ctx }: { ctx: CenterContext }) {
           onClose={() => setDelRole(null)}
         />
       )}
-      {granting && (
-        <GrantModal roles={data.roles} onClose={() => setGranting(false)} onSaved={() => after('已授予')} />
-      )}
+      {granting && <GrantModal roles={data.roles} onClose={() => setGranting(false)} onSaved={() => after('已授予')} />}
     </>
   );
 }
@@ -204,10 +239,22 @@ function RoleModal({
     }
   };
   return (
-    <EditModalFrame title={role ? `编辑角色 · ${role.name}` : '新建角色'} onClose={onClose} onSubmit={submit} busy={busy} error={err}>
+    <EditModalFrame
+      title={role ? `编辑角色 · ${role.name}` : '新建角色'}
+      onClose={onClose}
+      onSubmit={submit}
+      busy={busy}
+      error={err}
+    >
       <label className="c-field">
         <span className="c-label">角色名</span>
-        <input className={`c-input ${err?.field === 'name' ? 'invalid' : ''}`} value={name} maxLength={32} onChange={(e) => setName(e.target.value)} autoFocus />
+        <input
+          className={`c-input ${err?.field === 'name' ? 'invalid' : ''}`}
+          value={name}
+          maxLength={32}
+          onChange={(e) => setName(e.target.value)}
+          autoFocus
+        />
       </label>
       <label className="c-field">
         <span className="c-label">描述（可选）</span>
@@ -275,9 +322,9 @@ function GrantModal({ roles, onClose, onSaved }: { roles: Role[]; onClose: () =>
           <div className="c-chips">
             <span className="c-chip">
               {player.name || player.uuid}
-              <button type="button" className="c-chip-x" aria-label="重新选择" onClick={() => setPlayer(null)}>
-                ✕
-              </button>
+              <Tool type="button" className="c-chip-x" aria-label="重新选择" onClick={() => setPlayer(null)}>
+                <X size={18} aria-hidden />
+              </Tool>
             </span>
           </div>
         ) : (
@@ -296,17 +343,17 @@ function GrantModal({ roles, onClose, onSaved }: { roles: Role[]; onClose: () =>
                 }}
                 autoFocus
               />
-              <button type="button" className="c-btn" onClick={search}>
+              <Action type="button" className="c-btn" onClick={search}>
                 搜索
-              </button>
+              </Action>
             </div>
             {results.length > 0 && (
               <ul className="c-suggest">
                 {results.map((p) => (
                   <li key={p.uuid}>
-                    <button type="button" onClick={() => setPlayer(p)}>
+                    <Action type="button" onClick={() => setPlayer(p)}>
                       {p.name || '（未知名称）'} <span className="c-muted c-mono">{p.uuid}</span>
-                    </button>
+                    </Action>
                   </li>
                 ))}
               </ul>

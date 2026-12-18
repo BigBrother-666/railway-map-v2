@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 /** 概览：玩家基本信息与乘车统计；所在铁路系统的营收、规模与客流。 */
 import { avatarUrl, getConfig } from '../../config';
 import { centerApi } from '../api';
@@ -49,11 +50,26 @@ export function OverviewPage({ ctx }: { ctx: CenterContext }) {
       <div className="c-stat-grid">
         <Stat label="乘车次数" value={s.rideCount} unit="次" />
         <Stat label="累计里程" value={formatNumber(s.totalKm)} unit="km" />
-        <Stat label="购票次数" value={s.ticketCount} unit="次" hint={s.webTicketCount ? `其中网页购票 ${s.webTicketCount} 次` : undefined} />
+        <Stat
+          label="购票次数"
+          value={s.ticketCount}
+          unit="次"
+          hint={s.webTicketCount ? `其中网页购票 ${s.webTicketCount} 次` : undefined}
+        />
         <Stat label="购票花费" value={formatNumber(s.ticketSpent)} unit={currency} />
         <Stat label="到访车站" value={s.visitedStations} unit="站" />
-        <Stat label="交通卡充值" value={formatNumber(s.cardChargeAmount)} unit={currency} hint={`${s.cardChargeCount} 次`} />
-        <Stat label="刷卡乘车" value={s.cardRideCount} unit="次" hint={`花费 ${formatNumber(s.cardRideSpent)} ${currency}`} />
+        <Stat
+          label="交通卡充值"
+          value={formatNumber(s.cardChargeAmount)}
+          unit={currency}
+          hint={`${s.cardChargeCount} 次`}
+        />
+        <Stat
+          label="刷卡乘车"
+          value={s.cardRideCount}
+          unit="次"
+          hint={`花费 ${formatNumber(s.cardRideSpent)} ${currency}`}
+        />
       </div>
 
       {noRides ? (
@@ -116,13 +132,18 @@ export function OverviewPage({ ctx }: { ctx: CenterContext }) {
               href={`/me/systems/${encodeURIComponent(sys.id)}`}
               onClick={(e) => onLinkClick(e, `/me/systems/${encodeURIComponent(sys.id)}`)}
             >
-              管理 →
+              管理 <ArrowRight size={16} />
             </a>
           }
         >
           <div className="c-stat-grid compact">
             <Stat label="累计营收" value={formatNumber(sys.income)} unit={currency} />
-            <Stat label="待提取" value={formatNumber(Math.max(0, sys.income - sys.withdrawn))} unit={currency} hint="创建者上线时自动发放" />
+            <Stat
+              label="待提取"
+              value={formatNumber(Math.max(0, sys.income - sys.withdrawn))}
+              unit={currency}
+              hint="创建者上线时自动发放"
+            />
             <Stat label="线路" value={sys.lineCount} unit="条" />
             <Stat label="车站" value={sys.stationCount} unit="站" />
             <Stat label="轨道里程" value={formatNumber(sys.trackKm)} unit="km" />

@@ -1,0 +1,211 @@
+/* RightSidebar 线路显示面板、铁路系统分组和线路开关。 */
+.sidebar-right {
+  top: 12px;
+  bottom: 12px;
+  right: 12px;
+  width: 316px;
+  overflow-y: auto;
+}
+.sidebar-right-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sidebar-right-toggle:hover {
+  background: var(--panel-2);
+}
+/* 右侧线路开关 */
+.line-group {
+  margin-bottom: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+.line-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  flex: 1;
+  text-align: left;
+}
+.caret {
+  display: inline-block;
+  transition: transform 0.15s;
+  color: var(--muted);
+}
+.caret.open {
+  transform: rotate(90deg);
+}
+.group-name {
+  flex: 1;
+}
+.system-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.line-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px;
+  margin: 0 -6px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.line-row:hover {
+  background: var(--row-hover);
+}
+.line-dot {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.line-name {
+  flex: 1;
+}
+.app .sidebar-right-toggle {
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.app .sidebar-right-toggle,
+.app .sidebar-right .panel {
+  border-radius: var(--surface-radius);
+  box-shadow: var(--surface-shadow);
+  min-height: 44px;
+}
+.app .sidebar-right-toggle {
+  display: flex;
+  gap: 6px;
+}
+.sidebar-right {
+  z-index: 7;
+  overflow: visible;
+  pointer-events: none;
+}
+.sidebar-right .panel {
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+.group-name,
+.line-name {
+  overflow-wrap: anywhere;
+}
+.group-toggle {
+  min-width: 0;
+}
+.caret {
+  display: inline-flex;
+}
+
+/* 桌面与平板横向布局 */
+@media (min-width: 641px) {
+  .sidebar-right {
+    height: calc(100% - 24px);
+  }
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .app .sidebar-right-toggle,
+  .app .group-toggle,
+  .app .line-row {
+    min-width: 44px;
+    min-height: 44px;
+    gap: 8px;
+    /*padding: 4px 4px;*/
+    margin: 0 -6px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .app-body :is(.sidebar-right-toggle, .group-toggle, .line-row) {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  .sidebar-right .panel {
+    padding: 3px 6px 6px;
+  }
+  .sidebar-right .panel-header {
+    margin: 0 0 2px 6px;
+  }
+  .sidebar-right .panel-header h3 {
+    font-size: 14px;
+  }
+  .group-toggle,
+  .line-row {
+    font-size: 10px;
+  }
+  .line-group {
+    padding: 0 6px;
+    margin-bottom: 3px;
+  }
+  .line-group:last-child {
+    margin-bottom: 0;
+  }
+  .line-group-head {
+    padding: 0;
+    gap: 4px;
+  }
+  .group-toggle {
+    gap: 4px;
+  }
+  .line-row {
+    padding-block: 0;
+    gap: 5px;
+  }
+  /* 右侧线路显示面板：占用上方区域，不与底部抽屉重叠 */
+  .sidebar-right {
+    top: 8px;
+    right: 8px;
+    bottom: auto;
+    width: min(200px, 58vw);
+    max-height: calc(100% - var(--drawer-height) - 16px);
+  }
+  .sidebar-right-toggle {
+    top: 8px;
+    right: 8px;
+  }
+  .app .sidebar-right-toggle {
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .app .sidebar-right {
+    height: calc(100% - var(--drawer-height) - 16px);
+  }
+  .app-body:not([data-panel='open']) .sidebar-right {
+    height: min(46%, 340px);
+    max-height: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { Action } from '../../components/ui/Controls';
 /** 操作日志：按时间倒序分页，筛选操作人 / 操作类型 / 时间范围，展开查看变更前后详情。 */
 import { Fragment, useState } from 'react';
 import { centerApi } from '../api';
@@ -74,7 +75,13 @@ export function AuditPage() {
             apply();
           }}
         >
-          <input className="c-input" placeholder="操作人（名称或 UUID）" value={actor} onChange={(e) => setActor(e.target.value)} aria-label="操作人" />
+          <input
+            className="c-input"
+            placeholder="操作人（名称或 UUID）"
+            value={actor}
+            onChange={(e) => setActor(e.target.value)}
+            aria-label="操作人"
+          />
           <select className="c-input" value={action} onChange={(e) => setAction(e.target.value)} aria-label="操作类型">
             {ACTIONS.map((a) => (
               <option key={a.value} value={a.value}>
@@ -82,11 +89,23 @@ export function AuditPage() {
               </option>
             ))}
           </select>
-          <input className="c-input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="开始日期" />
-          <input className="c-input" type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="结束日期" />
-          <button className="c-btn primary" type="submit">
+          <input
+            className="c-input"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            aria-label="开始日期"
+          />
+          <input
+            className="c-input"
+            type="date"
+            value={to}
+            onChange={(e) => setTo(e.target.value)}
+            aria-label="结束日期"
+          />
+          <Action className="c-btn primary" type="submit">
             筛选
-          </button>
+          </Action>
         </form>
 
         {loading && !data ? (
@@ -111,7 +130,11 @@ export function AuditPage() {
                 <tbody>
                   {data.items.map((e) => (
                     <Fragment key={e.id}>
-                      <tr className="c-row-click" onClick={() => setOpen(open === e.id ? null : e.id)} aria-expanded={open === e.id}>
+                      <tr
+                        className="c-row-click"
+                        onClick={() => setOpen(open === e.id ? null : e.id)}
+                        aria-expanded={open === e.id}
+                      >
                         <td data-label="时间">{formatTime(e.createdAt)}</td>
                         <td data-label="操作人">{e.actorName || e.actorUuid}</td>
                         <td data-label="操作">{ACTION_LABEL[e.action] ?? e.action}</td>
@@ -119,7 +142,11 @@ export function AuditPage() {
                           {e.target}
                         </td>
                         <td data-label="结果">
-                          {e.success ? <span className="c-tag ok">成功</span> : <span className="c-tag err">失败 {e.reason}</span>}
+                          {e.success ? (
+                            <span className="c-tag ok">成功</span>
+                          ) : (
+                            <span className="c-tag err">失败 {e.reason}</span>
+                          )}
                         </td>
                       </tr>
                       {open === e.id && (
@@ -135,15 +162,15 @@ export function AuditPage() {
               </table>
             </div>
             <div className="c-pager">
-              <button className="c-btn small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              <Action className="c-btn small" disabled={page <= 1} onClick={() => setPage(page - 1)}>
                 上一页
-              </button>
+              </Action>
               <span className="c-muted">
                 第 {data.page} / {Math.max(1, data.totalPages)} 页 · 共 {data.total} 条
               </span>
-              <button className="c-btn small" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>
+              <Action className="c-btn small" disabled={page >= data.totalPages} onClick={() => setPage(page + 1)}>
                 下一页
-              </button>
+              </Action>
             </div>
           </>
         )}

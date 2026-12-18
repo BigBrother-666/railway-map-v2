@@ -1,0 +1,74 @@
+/* 状态标签、可移除的成员与车站标签。 */
+/* 标签 / chips */
+.c-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--c-panel-2);
+  color: var(--c-muted);
+  vertical-align: middle;
+}
+.c-tag.ok {
+  background: color-mix(in srgb, var(--c-ok) 14%, transparent);
+  color: var(--c-ok);
+  margin-left: 0;
+}
+.c-tag.err {
+  background: var(--c-danger-soft);
+  color: var(--c-danger);
+  margin-left: 0;
+}
+.c-tag.warn {
+  background: var(--c-warn-soft);
+  color: var(--c-warn);
+}
+.c-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.c-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 999px;
+  background: var(--c-panel-2);
+  border: 1px solid var(--c-border);
+  font-size: 13px;
+}
+.c-chip.small {
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.c-chip.warn {
+  border-color: var(--c-warn);
+  background: var(--c-warn-soft);
+}
+.c-chip.error {
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+}
+.c-chip-note {
+  font-size: 11px;
+  color: var(--c-muted);
+  padding-right: 6px;
+}
+.c-chip-x {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-muted);
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 1;
+}
+.c-chip-x:hover {
+  background: var(--c-border);
+  color: var(--c-text);
+}

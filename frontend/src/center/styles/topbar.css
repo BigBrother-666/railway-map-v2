@@ -1,0 +1,116 @@
+/* 顶部面包屑、导航开关、用户头像和菜单。 */
+.c-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 24px;
+  background: color-mix(in srgb, var(--c-bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--c-border);
+}
+.c-menu-btn {
+  font-size: 16px;
+}
+.c-crumb {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+  color: var(--c-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.c-crumb-item::before {
+  content: '/';
+  margin-right: 8px;
+  opacity: 0.5;
+}
+.c-crumb-item:last-child {
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.c-user {
+  position: relative;
+}
+.c-avatar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-panel);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.c-avatar img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: block;
+}
+.c-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 140px;
+  padding: 6px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  box-shadow: var(--c-shadow-lg);
+  z-index: 30;
+}
+.c-popover-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--c-text);
+  font: inherit;
+  text-decoration: none;
+}
+.c-popover-item:hover {
+  background: var(--c-panel-2);
+}
+
+/* 平板及手机布局 */
+@media (max-width: 860px) {
+  .c-topbar {
+    padding: 0 12px;
+  }
+  .c-user-name {
+    display: none;
+  }
+  .c-avatar {
+    padding: 3px;
+  }
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .center .c-avatar {
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-topbar {
+    padding-top: env(safe-area-inset-top);
+  }
+}

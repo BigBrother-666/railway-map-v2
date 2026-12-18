@@ -1,0 +1,67 @@
+/* PageHeader 页头、Card 卡片以及通用网格。 */
+/* 页头 / 卡片 */
+.c-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.c-page-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+.c-page-sub {
+  color: var(--c-muted);
+  margin-top: 4px;
+}
+.c-page-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.c-card {
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius);
+  padding: 18px;
+  box-shadow: var(--c-shadow);
+  min-width: 0;
+}
+.c-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.c-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.c-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* 平板及手机布局 */
+@media (max-width: 860px) {
+  .c-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-card-extra {
+    width: 100%;
+  }
+  .c-page-title {
+    font-size: 19px;
+  }
+}

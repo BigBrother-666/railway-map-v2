@@ -1,0 +1,226 @@
+/* MapSearch 地图全局搜索、结果和折叠入口。宽屏按左栏状态避让。 */
+/* 地图搜索框（左上角）：左侧栏展开时移到侧栏右侧，折叠时让出露出的边条。
+   .map-search-toggle 只在手机端收起时显示（见下方 @media）。 */
+.map-search-toggle {
+  display: none;
+}
+.map-search {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 300px;
+  z-index: 5;
+  transition: left 0.25s ease;
+}
+[data-panel="open"] .map-search {
+  left: calc(var(--panel-width) + 12px);
+}
+[data-panel="collapsed"] .map-search {
+  left: 26px;
+}
+.map-search-row {
+  display: flex;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.map-search-row:focus-within {
+  border-color: var(--accent);
+}
+.map-search-icon {
+  flex-shrink: 0;
+  margin-left: 12px;
+  color: var(--muted);
+}
+.map-search-row:focus-within .map-search-icon {
+  color: var(--accent);
+}
+.map-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  padding: 9px 10px;
+  font-size: 14px;
+  outline: none;
+}
+.map-search .icon-btn {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  align-self: stretch;
+}
+.map-search .icon-btn:hover {
+  color: var(--text);
+}
+.map-search-suggest,
+.map-search-empty {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.map-search-suggest {
+  padding: 4px 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.map-search-suggest li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.map-search-suggest li.active {
+  background: var(--panel-2);
+}
+.map-search-swatch {
+  flex-shrink: 0;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+}
+.map-search-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin: 0 2px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.map-search-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.map-search-name,
+.map-search-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.map-search-name {
+  font-size: 14px;
+}
+.map-search-sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+.map-search-tag {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.map-search-empty {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.app .map-search-row,
+.app .map-search-toggle {
+  border-radius: var(--surface-radius);
+  box-shadow: var(--surface-shadow);
+  min-height: 44px;
+}
+.app .map-search-toggle {
+  display: none;
+}
+.map-search-suggest {
+  overscroll-behavior: contain;
+}
+.app .map-search .icon-btn {
+  padding: 0;
+}
+
+/* 桌面与平板横向布局 */
+@media (min-width: 641px) {
+  .app-body[data-panel='open'] .map-search {
+    width: min(300px, calc(100% - var(--panel-width) - 124px));
+  }
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .app .map-search-suggest li {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .app-body :is(.map-search-row, .map-search-toggle) {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  /* 地图搜索框：左侧栏在手机端是底部抽屉，搜索框固定左上角，右侧给「线路」按钮留位 */
+  .app-body .map-search {
+    top: 8px;
+    left: 8px;
+    width: min(300px, calc(100% - 94px));
+  }
+  /* 未使用时收起为图标按钮，少挡地图 */
+  .app-body .map-search.collapsed {
+    width: auto;
+  }
+  .map-search.collapsed .map-search-row,
+  .map-search.collapsed .map-search-suggest,
+  .map-search.collapsed .map-search-empty {
+    display: none;
+  }
+  .map-search.collapsed .map-search-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--mobile-control);
+    height: var(--mobile-control);
+    padding: 0;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+  }
+  .map-search.collapsed .map-search-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .app .map-search-suggest li {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  .app .map-search input {
+    font-size: 16px;
+    padding: 5px 8px;
+  }
+  .map-search-suggest li {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .app .map-search.collapsed .map-search-toggle {
+    display: flex;
+  }
+  .map-search-suggest {
+    max-height: min(34dvh, 270px);
+  }
+}
+
+/* 低高度窗口与手机横屏 */
+@media (max-height: 540px) {
+  .map-search-suggest {
+    max-height: 42dvh;
+  }
+}

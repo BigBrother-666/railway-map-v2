@@ -1,0 +1,138 @@
+/* Settings 配置分组、字段、图片预览、世界底图和浮动保存栏。 */
+.c-setting.invalid .c-input {
+  border-color: var(--c-danger);
+}
+/* 服务器配置 */
+.c-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--c-border);
+}
+.c-tab {
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  color: var(--c-muted);
+  font: inherit;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.c-tab.active {
+  color: var(--c-text);
+  border-bottom-color: var(--c-accent);
+  font-weight: 600;
+}
+.c-settings-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.c-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px 18px;
+}
+.c-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  margin: -10px;
+  border-radius: 8px;
+}
+.c-setting.changed {
+  background: var(--c-accent-soft);
+}
+.c-setting-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.c-setting-foot .c-link {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.c-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+.c-image-field {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.c-image-field .c-btn {
+  grid-column: 2;
+  justify-self: start;
+}
+.c-image-preview {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--c-panel-2);
+  border: 1px solid var(--c-border);
+}
+.c-world {
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+.c-world summary {
+  cursor: pointer;
+  padding: 4px 0 10px;
+}
+.c-world[open] summary {
+  margin-bottom: 8px;
+}
+.c-savebar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 18px;
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  box-shadow: var(--c-shadow-lg);
+  transform: translate(-50%, 140%);
+  transition: transform 0.2s ease;
+}
+.c-savebar.show {
+  transform: translate(-50%, 0);
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .center .c-tab {
+    min-height: 44px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-savebar {
+    left: 12px;
+    right: 12px;
+    transform: translateY(140%);
+  }
+  .c-savebar.show {
+    transform: none;
+  }
+  .c-savebar span {
+    flex: 1;
+  }
+  .c-savebar {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}

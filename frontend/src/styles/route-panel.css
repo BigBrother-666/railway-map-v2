@@ -1,0 +1,107 @@
+/* RoutePanel 起终点排列、交换按钮、查询进度和错误反馈。 */
+/* 路线查询：起终点搜索固定在头部下方，不随候选列表滚动 */
+.route-search-fixed {
+  flex-shrink: 0;
+  padding: 14px 16px 4px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+/* 起点/终点之间的交换按钮 */
+.route-swap-row {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0;
+}
+.route-swap-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.route-swap-btn:hover:not(:disabled) {
+  background: var(--panel);
+}
+.route-swap-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* 路线查询中 / 失败提示 */
+.route-searching {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 4px;
+  color: var(--muted);
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.route-error {
+  padding: 12px;
+  border: 1px solid #c0392b;
+  border-radius: 8px;
+  background: rgba(192, 57, 43, 0.12);
+  color: var(--danger-text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .app-body :is(.route-swap-btn) {
+    min-width: var(--mobile-control);
+    min-height: var(--mobile-control);
+  }
+  .app .route-swap-btn {
+    width: var(--mobile-control);
+    height: var(--mobile-control);
+  }
+  .sidebar-left .route-search-fixed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding: 5px 12px;
+  }
+  .route-search-fixed .station-search {
+    grid-column: 1;
+    margin: 0;
+  }
+  .route-search-fixed .route-swap-row {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-items: center;
+  }
+  .route-search-fixed .hint {
+    grid-column: 1 / -1;
+  }
+  .sidebar-left .panel:focus-within:has(.station-search input:focus) {
+    overflow-y: auto;
+  }
+}
+
+/* 系统要求减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.6s;
+  }
+}

@@ -1,0 +1,139 @@
+/* 左右侧栏共享的面板、标题、正文滚动区域和底部操作区。 */
+/* 侧栏 */
+.sidebar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--panel-width);
+  z-index: 5;
+  overflow: hidden;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+.sidebar-left .panel {
+  height: 100%;
+  padding: 0;
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  border-radius: 0 8px 8px 0;
+  box-shadow: var(--surface-shadow);
+  /* 头部固定 + 中部滚动：整体不滚动，由 .panel-body 接管 */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* 左侧栏各面板：头部与底部固定，仅 body 滚动 */
+.sidebar-left .panel-header {
+  flex-shrink: 0;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+}
+.sidebar-left .panel > .btn.primary,
+.sidebar-left .panel > .pager {
+  flex-shrink: 0;
+  margin: 0 16px 16px;
+}
+.sidebar-left .panel > .btn.primary {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(255, 212, 0, 0.25);
+}
+.panel-fill {
+  display: flex;
+  flex-direction: column;
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.panel-header h2,
+.panel-header h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.panel-section {
+  margin-bottom: 18px;
+}
+.label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  font-size: 12px;
+  margin-top: 6px;
+  margin-bottom: 3px;
+  text-align: center;
+}
+.panel-body {
+  overscroll-behavior: contain;
+}
+.panel-header h2 {
+  overflow-wrap: anywhere;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .app .sidebar-left .panel {
+    height: calc(100% - var(--handle-height));
+    padding-bottom: env(safe-area-inset-bottom);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .sidebar-left .panel-header {
+    padding: 5px 12px;
+    margin-bottom: 0;
+  }
+  .sidebar-left .panel-header h2 {
+    font-size: 15px;
+  }
+  .panel-body {
+    padding: 10px 12px;
+  }
+  .panel-body .panel-section {
+    margin-bottom: 12px;
+  }
+  .sidebar-left .panel > :is(.btn.primary, .pager) {
+    margin: 0 12px 10px;
+  }
+  .sidebar-left .panel > .btn.primary {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+/* 低高度窗口与手机横屏 */
+@media (max-height: 540px) {
+  .sidebar-left .panel {
+    overflow-y: auto;
+  }
+  .sidebar-left .panel-body {
+    flex: none;
+    overflow: visible;
+  }
+}

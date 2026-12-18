@@ -1,0 +1,191 @@
+/* 车站、线路和列车详情共用的标题、标签、线路卡片与属性行。 */
+/* 车站面板：站名 hero 标题区，与属性分离 */
+.station-header {
+  align-items: flex-start;
+}
+.station-title-block h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 2px 0;
+}
+.station-title-block .station-name-en {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.station-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+.station-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+/* 线路标签：中性底 + 线路色圆点，避免多色堆叠拥挤 */
+.line-chip {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-shadow: none;
+}
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.chip-outline {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-shadow: none;
+}
+/* 所属线路 / 铁路系统：全宽堆叠卡片，左侧标志色竖线 */
+.line-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.line-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.line-card-bar {
+  width: 4px;
+  align-self: stretch;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+/* 可点击线路卡（车站面板「所属线路」）：外观同 line-card，加悬停反馈 */
+.line-card-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s;
+}
+.line-card-btn:hover {
+  border-color: var(--accent);
+  /* --panel-3 可选的线路卡片悬停底色，未设置时沿用次级背景。 */
+  background: var(--panel-3, var(--panel-2));
+}
+.line-card-btn.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+/* 属性分组卡片：把平铺的键值对收进一张卡，拉开视觉层级 */
+.info-card {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 12px;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.info-row-button {
+  width: 100%;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: inherit;
+  cursor: pointer;
+}
+.info-row-button .label {
+  margin-bottom: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  font-size: 13px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.info-row-button .value {
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.info-row-button:hover .value {
+  color: var(--accent);
+}
+.info-row:last-child {
+  border-bottom: none;
+}
+.info-row .label {
+  margin-bottom: 0;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  font-size: 13px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.info-row .value {
+  color: var(--text);
+  font-weight: 500;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .sidebar-left .station-title-block h2 {
+    font-size: 18px;
+  }
+  .line-card,
+  .info-row {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .line-card {
+    padding: 7px 9px;
+  }
+  .info-row {
+    padding-block: 6px;
+  }
+}

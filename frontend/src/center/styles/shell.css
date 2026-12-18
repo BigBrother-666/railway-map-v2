@@ -1,0 +1,84 @@
+/* 个人中心页面网格、内容区与启动和登录页面。 */
+.c-shell {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100dvh;
+}
+.c-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.c-content {
+  padding: 24px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 96px;
+}
+.c-boot {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.c-boot > * {
+  width: min(520px, 100%);
+}
+.c-login {
+  background: var(--c-panel);
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: var(--c-shadow);
+  text-align: center;
+}
+.c-login h1 {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+.c-login-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.c-content {
+  overflow-wrap: anywhere;
+}
+
+/* 宽屏布局 */
+@media (min-width: 861px) {
+  .c-shell {
+    transition: grid-template-columns 0.2s ease;
+  }
+  .c-shell.sidebar-collapsed {
+    grid-template-columns: 0 1fr;
+  }
+}
+
+/* 平板及手机布局 */
+@media (max-width: 860px) {
+  .c-shell {
+    grid-template-columns: 1fr;
+  }
+  .c-content {
+    padding: 16px;
+    padding-bottom: 96px;
+  }
+}
+
+/* 手机布局 */
+@media (max-width: 640px) {
+  .c-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .c-content {
+    padding-inline: 12px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

@@ -132,3 +132,20 @@ cd backend && go test ./...
 cd frontend && npm run build
 docker compose config
 ```
+
+### 前端回归
+
+在 `frontend/` 目录执行以下命令。浏览器测试读取最新的 `dist/`，使用模拟接口和 WebSocket，不会发送真实购票或管理请求。
+
+```bash
+npm ci
+npm test
+npm run build
+npx playwright install chromium webkit
+npm run test:browser
+npx playwright test --project=webkit
+```
+
+地图与个人中心共用 Radix Themes 控件和 Lucide 图标。统计图通过 Recharts 在概览页按需加载。新增控件优先复用 `src/components/ui/`，领域状态在 `src/store/` 内分模块维护。
+
+个人中心的车站组和车站别名在手机上采用紧凑布局，左侧显示名称及成员站或别名，右侧提供编辑和删除操作。

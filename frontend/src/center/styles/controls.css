@@ -1,0 +1,102 @@
+/* 通用按钮、图标按钮和链接。触屏下放大点击区域。 */
+/* 按钮 / 输入 */
+.c-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-panel);
+  color: var(--c-text);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+.c-btn:hover:not(:disabled) {
+  background: var(--c-panel-2);
+}
+.c-btn.small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.c-btn.primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-text);
+  font-weight: 600;
+}
+.c-btn.primary:hover:not(:disabled) {
+  filter: brightness(0.95);
+  background: var(--c-accent);
+}
+.c-btn.danger {
+  background: var(--c-danger);
+  border-color: var(--c-danger);
+  color: #fff;
+}
+.c-btn.danger-ghost {
+  color: var(--c-danger);
+}
+.c-btn.danger-ghost:hover:not(:disabled) {
+  background: var(--c-danger-soft);
+}
+.c-btn:disabled,
+.c-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.c-btn:focus-visible,
+.c-icon-btn:focus-visible,
+.c-link:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+.c-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 15px;
+  cursor: pointer;
+  flex: none;
+}
+.c-icon-btn:hover:not(:disabled) {
+  background: var(--c-panel-2);
+  color: var(--c-text);
+}
+.c-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.c-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--c-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--c-border);
+  cursor: pointer;
+}
+.c-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* 粗指针设备及手机 */
+@media (pointer: coarse), (max-width: 640px) {
+  .center .c-btn,
+  .center .c-icon-btn {
+    min-height: 44px;
+  }
+}
