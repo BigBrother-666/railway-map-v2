@@ -10,6 +10,9 @@ export { truncateText, wrapText } from './line/labels';
 export const DIAGRAM_PAD = 18;
 const FOLD_RADIUS_MAX = 26;
 const RING_RADIUS_MAX = 46;
+const RING_WIDTH = 276;
+const RING_SIDE_INSET = 94;
+const RING_RADIUS = Math.min(RING_RADIUS_MAX, RING_WIDTH / 2 - RING_SIDE_INSET);
 export const LABEL_EDGE_MARGIN = 2;
 const LABEL_FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif";
 
@@ -22,10 +25,12 @@ export function LineRouteDiagram({ line }: { line: Line }) {
   const cfg = getConfig().routeDiagram;
   const trainIcons = getConfig().trainIcons;
   const cardRef = useRef<HTMLDivElement>(null);
-  const { horizontal, available } = useDiagramSpace(cardRef);
-
-  if (!geojson || !graph) return null;
-  const axis = buildLineAxis(line, geojson, graph);
+  const axis = geojson && graph ? buildLineAxis(line, geojson, graph) : null;
+  const enOf = (name: string) => stationAliases[name] || undefined;
+  const labelOverhang = axis
+    ? stationLabelOverhang(axis, line.ring, enOf, minimumStationGap(cfg.minStationGapPx))
+    : LABEL_OVERHANG;
+  const { horizontal, available } = useDiagramSpace(cardRef, labelOverhang);
   if (!axis) return null;
 
   const markers = [...trains.values()]
@@ -42,7 +47,6 @@ export function LineRouteDiagram({ line }: { line: Line }) {
     cfg.maxStationGapPx,
     horizontal,
   );
-  const enOf = (name: string) => stationAliases[name] || undefined;
 
   const Diagram = line.ring ? RingDiagram : folded ? FoldedDiagram : StraightDiagram;
 
@@ -56,6 +60,7 @@ export function LineRouteDiagram({ line }: { line: Line }) {
           axis={axis}
           markers={markers}
           stationGap={stationGap}
+          labelOverhang={labelOverhang}
           enOf={enOf}
           trainIconScale={trainIconScale}
           trackWidth={trackWidth}
@@ -68,13 +73,40 @@ export function LineRouteDiagram({ line }: { line: Line }) {
   );
 }
 
-// 上下两排站名都向右延伸，预留 115px 站名在 30° 下的水平投影及文字边距。
-const LABEL_OVERHANG = 100;
+const LABEL_OVERHANG = 90;
+const STRAIGHT_WIDTH = 260;
+const STRAIGHT_LABEL_WIDTH = STRAIGHT_WIDTH / 2 - 13 - LABEL_EDGE_MARGIN;
+const DRAWER_NAME_SIZE = 12;
+const DRAWER_ALIAS_SIZE = 9;
+
+function stationLabelOverhang(axis: LineAxis, ring: boolean, enOf: DiagramProps['enOf'], minGap: number) {
+  const measureName = measurerFor(`600 ${DRAWER_NAME_SIZE}px ${LABEL_FONT_FAMILY}`, DRAWER_NAME_SIZE);
+  const measureAlias = measurerFor(`500 ${DRAWER_ALIAS_SIZE}px ${LABEL_FONT_FAMILY}`, DRAWER_ALIAS_SIZE);
+  const minTrackLength = Math.max(1, axis.intervalCount) * minGap;
+  const { leftCount, rightCount } = ringSplit(axis.stations.length);
+  const sideTop = DIAGRAM_PAD + RING_RADIUS;
+  const sideBottom = sideTop + Math.max(1, Math.max(leftCount, rightCount) - 1) * minGap;
+  return Math.ceil(axis.stations.reduce((overhang, station) => {
+    const point = ring ? ringSidePoint(station.progress, axis.intervalCount, leftCount,
+      RING_SIDE_INSET, RING_WIDTH - RING_SIDE_INSET, DIAGRAM_PAD, sideBottom + RING_RADIUS,
+      RING_RADIUS, sideTop, sideBottom, minGap) : null;
+    const rightInset = point?.z ?? DIAGRAM_PAD + station.progress * minTrackLength;
+    const labelWidth = point
+      ? Math.min(point.x, RING_WIDTH - point.x) - 13 - LABEL_EDGE_MARGIN
+      : STRAIGHT_LABEL_WIDTH;
+    const alias = enOf(station.name);
+    const textWidth = Math.min(labelWidth, Math.max(measureName(station.name), alias ? measureAlias(alias) : 0));
+    const labelHeight = DRAWER_NAME_SIZE + (alias ? DRAWER_ALIAS_SIZE : 0);
+    const projectedWidth = (textWidth + labelHeight / 2) * Math.SQRT1_2 + LABEL_EDGE_MARGIN;
+    return Math.max(overhang, projectedWidth - rightInset);
+  }, 0));
+}
 
 const DrawerStationGap = createContext<number | null>(null);
 
-export function DiagramCanvas({ horizontal, kind, width, height, stationGap = 32, children }: {
+export function DiagramCanvas({ horizontal, kind, width, height, stationGap = 32, labelOverhang = LABEL_OVERHANG, children }: {
   stationGap?: number;
+  labelOverhang?: number;
   horizontal: boolean;
   kind: 'straight' | 'folded' | 'ring';
   width: number;
@@ -86,13 +118,12 @@ export function DiagramCanvas({ horizontal, kind, width, height, stationGap = 32
 
   // 顺时针旋转后 (x, y) → (height - y, x)。直线下方没有站名，只留列车图标空间。
   const straight = kind === 'straight';
-  const frameWidth = height + LABEL_OVERHANG;
-  const trim = straight ? 36 : 12;
-  const frameHeight = straight ? width / 2 + 28 - trim : width - 2 * trim;
+  const frameWidth = height + labelOverhang;
+  const frameHeight = straight ? width / 2 + 28 : width;
   return (
     <div className="route-diagram-scroll">
       <div className="route-diagram-frame" style={{ width: frameWidth, height: frameHeight }}>
-        <div className={className} style={{ width, height, left: height, top: -trim }}>
+        <div className={className} style={{ width, height, left: height, top: 0 }}>
           <DrawerStationGap.Provider value={stationGap}>{children}</DrawerStationGap.Provider>
         </div>
       </div>
@@ -106,6 +137,7 @@ function StraightDiagram({
   axis,
   markers,
   stationGap,
+  labelOverhang,
   trainIconScale,
   trackWidth,
   icons,
@@ -113,14 +145,14 @@ function StraightDiagram({
   enOf,
 }: DiagramProps) {
   const topPad = DIAGRAM_PAD;
-  const straightWidth = 260;
+  const straightWidth = STRAIGHT_WIDTH;
   const xTrack = straightWidth / 2;
   const trackLength = Math.max(1, axis.intervalCount) * stationGap;
   const height = trackLength + topPad * 2;
   const yOf = (progress: number) => topPad + clamp(progress, 0, 1) * trackLength;
 
   return (
-    <DiagramCanvas stationGap={stationGap} horizontal={horizontal} kind="straight" width={straightWidth} height={height}>
+    <DiagramCanvas stationGap={stationGap} labelOverhang={labelOverhang} horizontal={horizontal} kind="straight" width={straightWidth} height={height}>
       <svg className="route-diagram-path-svg" viewBox={`0 0 ${straightWidth} ${height}`} aria-hidden="true">
         <line
           x1={xTrack}
@@ -147,7 +179,7 @@ function StraightDiagram({
               x={xTrack - 13}
               y={y}
               anchor="end"
-              maxWidth={xTrack - 13 - LABEL_EDGE_MARGIN}
+              maxWidth={STRAIGHT_LABEL_WIDTH}
             />
           );
         })}
@@ -252,19 +284,20 @@ function RingDiagram({
   axis,
   markers,
   stationGap,
+  labelOverhang,
   trainIconScale,
   trackWidth,
   icons,
   onTrainClick,
   enOf,
 }: DiagramProps) {
-  const outerWidth = 276;
+  const outerWidth = RING_WIDTH;
   const pad = DIAGRAM_PAD;
-  const xLeft = 94;
-  const xRight = outerWidth - 94;
+  const xLeft = RING_SIDE_INSET;
+  const xRight = outerWidth - RING_SIDE_INSET;
   const split = ringSplit(axis.stations.length);
   const rows = Math.max(split.leftCount, split.rightCount);
-  const r = Math.min(RING_RADIUS_MAX, (xRight - xLeft) / 2);
+  const r = RING_RADIUS;
   const sideHeight = Math.max(1, (Math.max(2, rows) - 1) * stationGap);
   const trackHeight = sideHeight + r * 2;
   const outerHeight = trackHeight + pad * 2;
@@ -286,7 +319,7 @@ function RingDiagram({
     );
 
   return (
-    <DiagramCanvas stationGap={stationGap} horizontal={horizontal} kind="ring" width={outerWidth} height={outerHeight}>
+    <DiagramCanvas stationGap={stationGap} labelOverhang={labelOverhang} horizontal={horizontal} kind="ring" width={outerWidth} height={outerHeight}>
       <svg className="route-diagram-path-svg" viewBox={`0 0 ${outerWidth} ${outerHeight}`} aria-hidden="true">
         <rect
           x={xLeft}
@@ -345,6 +378,7 @@ interface DiagramProps {
   axis: LineAxis;
   markers: TrainMarker[];
   stationGap: number;
+  labelOverhang: number;
   trainIconScale: number;
   trackWidth: number;
   icons: { express: string; normal: string };
@@ -375,10 +409,10 @@ export function StationLabel({
 }) {
   const className = `route-diagram-station-text${ring ? ' ring' : ''}${muted ? ' muted' : ''}`;
   const gap = useContext(DrawerStationGap);
-  // 30° 时相邻标签的法向距离为站距的一半。双语标签共用这段空间。
+  // 45° 时相邻标签的法向距离约为站距的 71%。双语标签共用这段空间。
   const scale = gap === null ? 1 : Math.min(1, gap / 32);
-  const nameSize = gap === null ? (ring || muted ? 11 : 12) : 9 * scale;
-  const enSize = gap === null ? 9.5 : 6.5 * scale;
+  const nameSize = gap === null ? (ring || muted ? 11 : 12) : (muted ? 11 : DRAWER_NAME_SIZE) * scale;
+  const enSize = gap === null ? 9.5 : DRAWER_ALIAS_SIZE * scale;
   const measureName = measurerFor(`600 ${nameSize}px ${LABEL_FONT_FAMILY}`, nameSize);
   const names = gap === null ? wrapText(name, maxWidth, measureName) : [truncateText(name, maxWidth, measureName)];
   const lines = [
@@ -430,6 +464,10 @@ export function StationLabel({
  *   折叠后的站间距同样按可用长度求最优值，限制在 [min, max]。
  * available 为 null（尚未测量）时按直线 + 最小间距渲染一帧。
  */
+function minimumStationGap(px: number) {
+  return clamp(Number.isFinite(px) ? px : 30, 20, 120);
+}
+
 export function chooseLayout(
   ring: boolean,
   axis: LineAxis,
@@ -438,9 +476,10 @@ export function chooseLayout(
   maxGapPx: number,
   horizontal = false,
 ): { folded: boolean; stationGap: number } {
-  const minGap = clamp(Number.isFinite(minGapPx) ? minGapPx : 30, 20, 120);
-  if (horizontal) return { folded: false, stationGap: minGap };
-  const maxGap = Math.max(minGap, Number.isFinite(maxGapPx) ? Math.min(maxGapPx, 200) : minGap);
+  const minGap = minimumStationGap(minGapPx);
+  const maxGap = horizontal
+    ? Infinity
+    : Math.max(minGap, Number.isFinite(maxGapPx) ? Math.min(maxGapPx, 200) : minGap);
   const fit = (space: number, intervals: number) =>
     available == null ? minGap : clamp(space / Math.max(1, intervals), minGap, maxGap);
   const avail = available ?? 0;
@@ -448,13 +487,14 @@ export function chooseLayout(
   if (ring) {
     const split = ringSplit(axis.stations.length);
     const rows = Math.max(2, split.leftCount, split.rightCount);
-    return { folded: false, stationGap: fit(avail - DIAGRAM_PAD * 2 - RING_RADIUS_MAX * 2, rows - 1) };
+    const radius = horizontal ? RING_RADIUS : RING_RADIUS_MAX;
+    return { folded: false, stationGap: fit(avail - DIAGRAM_PAD * 2 - radius * 2, rows - 1) };
   }
 
   const intervals = Math.max(1, axis.intervalCount);
   const straightMinLength = intervals * minGap + DIAGRAM_PAD * 2;
   const canFold = axis.stations.length >= 3;
-  if (available == null || straightMinLength <= available || !canFold) {
+  if (horizontal || available == null || straightMinLength <= available || !canFold) {
     return { folded: false, stationGap: fit(avail - DIAGRAM_PAD * 2, intervals) };
   }
 
@@ -482,7 +522,7 @@ function foldRadius(stationGap: number): number {
  * 从图形顶部（按滚动容器未滚动时计算）到滚动容器可视区域底部，扣除卡片内图形下方的内容与容器底部内边距。
  * 结果只取决于图形上方内容与容器尺寸，与图形自身高度无关，不会形成测量循环。
  */
-export function useDiagramSpace(cardRef: RefObject<HTMLDivElement>) {
+export function useDiagramSpace(cardRef: RefObject<HTMLDivElement>, labelOverhang = LABEL_OVERHANG) {
   const [space, setSpace] = useState<{ horizontal: boolean; available: number | null }>({
     horizontal: false, available: null,
   });
@@ -498,7 +538,7 @@ export function useDiagramSpace(cardRef: RefObject<HTMLDivElement>) {
     const style = getComputedStyle(card);
     const horizontal = style.getPropertyValue('--panel-edge').trim() === 'bottom';
     const available = horizontal
-      ? card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - LABEL_OVERHANG
+      ? card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - labelOverhang
       : Math.floor(measureAvailable(card, diagram, scroller));
     setSpace((prev) => prev.horizontal === horizontal && prev.available === available ? prev : { horizontal, available });
 

@@ -28,14 +28,15 @@ describe('chooseLayout', () => {
     expect(chooseLayout(false, axisOf(12), 380, 32, 60).stationGap).toBeLessThanOrEqual(60);
   });
 
-  it('底抽屉中长线不折叠，短线和环线也固定最小站距', () => {
-    for (const ring of [false, true]) {
-      for (const count of [4, 60]) {
-        expect(chooseLayout(ring, axisOf(count, ring), 320, 28, 60, true)).toEqual({
-          folded: false, stationGap: 28,
-        });
-      }
-    }
+  it('底抽屉按可用宽度拉开站距，不受侧栏最大站距限制', () => {
+    expect(chooseLayout(false, axisOf(5), 320, 28, 60, true)).toEqual({ folded: false, stationGap: 71 });
+    expect(chooseLayout(true, axisOf(6, true), 320, 28, 60, true)).toEqual({ folded: false, stationGap: 98 });
+  });
+
+  it('底抽屉宽度不足或尚未测量时使用最小站距且不折叠', () => {
+    expect(chooseLayout(false, axisOf(60), 320, 28, 60, true)).toEqual({ folded: false, stationGap: 28 });
+    expect(chooseLayout(true, axisOf(60, true), 320, 28, 60, true)).toEqual({ folded: false, stationGap: 28 });
+    expect(chooseLayout(false, axisOf(5), null, 28, 60, true)).toEqual({ folded: false, stationGap: 28 });
   });
 
   it('环线从不折叠', () => {

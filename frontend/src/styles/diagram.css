@@ -144,9 +144,9 @@
 .route-diagram-frame .route-diagram-station-text {
   stroke-width: 0.8px;
   text-anchor: start;
-  transform: rotate(-60deg);
+  transform: translateX(8px) rotate(-45deg);
 }
 /* 竖图左侧的站名旋转后位于上排，首字靠近站点，向右上方延伸。 */
 .route-diagram-frame .route-diagram-station-text[text-anchor="end"] {
-  transform: rotate(-120deg);
+  transform: translateX(-8px) rotate(-135deg);
 }
