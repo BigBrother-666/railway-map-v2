@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
-	"sync/atomic"
+
 	"time"
 
 	"golang.org/x/sync/singleflight"
@@ -30,8 +30,8 @@ type GeoSource interface {
 // K-最短路计算可能很贵（例如两站间根本无合法路线，kShortest 要扩展到安全阀才放弃），缓存后
 // 同一站点对的重复查询直接命中，不必每次重算。地图数据更新（geo 版本变化）时随图一起整体换新。
 type Service struct {
-	source GeoSource
-	cfg    func() config.RouteConfig
+	source   GeoSource
+	settings func() (config.RouteConfig, float64)
 
 	mu         sync.RWMutex
 	graph      *Graph
@@ -40,33 +40,27 @@ type Service struct {
 	// displayOnly 是仅展示线路 id 集合（寻路不经过）
 	displayOnly map[string]struct{}
 	// linesVer 是当前 reverseSet / displayOnly 对应的线路快照版本；线路变化时重算并作废结果缓存（图本身不必重建）。
-	linesVer    string
-	systems     map[string]System
-	globalPrice func() float64
+	linesVer string
+	systems  map[string]System
+
 	// stationsVer 是当前 groupOf 对应的站组数据版本；站组变化时结果缓存整体作废（图本身不必重建）。
 	stationsVer string
 	// groupOf 是 站名 → 所在站组全部成员（含自身），只用于联程票换乘。
 	groupOf map[string][]string
 
-	// resultCache 缓存 (startStation, endStation) → []model.RoutePath，随图版本整体替换。
-	resultCache atomic.Pointer[sync.Map]
-	// inflight 折叠同一时刻对同一站点对的并发重复计算，避免多个请求各自跑一遍昂贵的寻路。
+	cache *queryCache
+}
+
+// 每份地图和计价配置独享一组结果和进行中的计算，旧查询只能写回旧缓存。
+type queryCache struct {
+	cfg      config.RouteConfig
+	price    float64
+	results  sync.Map
 	inflight singleflight.Group
 }
 
-// NewService 创建路线查询服务。cfgFn / globalPriceFn 每次计算都会调用，以便 web 端修改服务器配置后立即生效；
-// 配置变化时调用方还需调用 InvalidateCache 作废按旧配置算出的结果缓存。
-func NewService(source GeoSource, cfgFn func() config.RouteConfig, globalPriceFn func() float64) *Service {
-	s := &Service{source: source, cfg: cfgFn, globalPrice: globalPriceFn}
-	s.resultCache.Store(&sync.Map{})
-	return s
-}
-
-// InvalidateCache 作废全部站点对结果缓存（排序参数 / 默认票价等配置变化时调用）。
-func (s *Service) InvalidateCache() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.resultCache.Store(&sync.Map{})
+func NewService(source GeoSource, settings func() (config.RouteConfig, float64)) *Service {
+	return &Service{source: source, settings: settings}
 }
 
 type lineProps struct {
@@ -102,13 +96,12 @@ type systemProps struct {
 
 // graphSnapshot 是与某个 geo 版本绑定的图 + 派生数据 + 结果缓存的一致快照。
 type graphSnapshot struct {
-	version     string
 	graph       *Graph
 	reverseSet  map[string]struct{}
 	displayOnly map[string]struct{}
 	systems     map[string]System
 	groupOf     map[string][]string // 站名 → 所在站组成员（含自身）
-	cache       *sync.Map           // (version+startStation+endStation) → []model.RoutePath
+	cache       *queryCache
 }
 
 // stationsPayload 是 snapshot.stations 中寻路关心的部分（只用站组，别名仅供前端展示）。
@@ -147,15 +140,13 @@ func (s *Service) ensureGraph() (*graphSnapshot, bool, error) {
 	}
 	stationsPayloadBytes, stationsVersion := s.source.Stations()
 	linesPayload, linesVersion := s.source.Lines()
-	// 结果缓存版本 = geo 版本 + 线路版本 + 站组版本：任一变化都要让旧的站点对结果作废
-	version := geoVersion + "|" + linesVersion + "|" + stationsVersion
-	upToDate := func() bool {
+	graphCurrent := func() bool {
 		return s.graph != nil && s.graphVer == geoVersion && s.linesVer == linesVersion && s.stationsVer == stationsVersion
 	}
-
 	s.mu.RLock()
-	if upToDate() {
-		snap := s.snapshotLocked(version)
+	cfg, price := s.settings()
+	if graphCurrent() && s.cache.cfg == cfg && s.cache.price == price {
+		snap := s.snapshotLocked()
 		s.mu.RUnlock()
 		return snap, true, nil
 	}
@@ -163,9 +154,12 @@ func (s *Service) ensureGraph() (*graphSnapshot, bool, error) {
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	// 双重检查：等锁期间可能已被其它请求重建
-	if upToDate() {
-		return s.snapshotLocked(version), true, nil
+	cfg, price = s.settings()
+	if graphCurrent() {
+		if s.cache.cfg != cfg || s.cache.price != price {
+			s.cache = &queryCache{cfg: cfg, price: price}
+		}
+		return s.snapshotLocked(), true, nil
 	}
 	// 只有线路 / 站组变了：无需重建图，换新派生数据并作废结果缓存即可
 	if s.graph != nil && s.graphVer == geoVersion {
@@ -173,8 +167,8 @@ func (s *Service) ensureGraph() (*graphSnapshot, bool, error) {
 		s.linesVer = linesVersion
 		s.groupOf = parseStationGroups(stationsPayloadBytes)
 		s.stationsVer = stationsVersion
-		s.resultCache.Store(&sync.Map{})
-		return s.snapshotLocked(version), true, nil
+		s.cache = &queryCache{cfg: cfg, price: price}
+		return s.snapshotLocked(), true, nil
 	}
 
 	var fc model.FeatureCollection
@@ -207,21 +201,19 @@ func (s *Service) ensureGraph() (*graphSnapshot, bool, error) {
 	s.systems = systems
 	s.groupOf = parseStationGroups(stationsPayloadBytes)
 	s.stationsVer = stationsVersion
-	s.resultCache.Store(&sync.Map{}) // 地图数据变了，旧站点对结果全部作废
-	return s.snapshotLocked(version), true, nil
+	s.cache = &queryCache{cfg: cfg, price: price} // 地图数据变了，旧站点对结果全部作废
+	return s.snapshotLocked(), true, nil
 }
 
-// snapshotLocked 在持有 s.mu（读或写锁均可）期间打包当前图状态。version 为 geo 版本 + 线路版本 + 站组版本，
-// 调用方必须已确认 s.graphVer / s.linesVer / s.stationsVer 与之一致。
-func (s *Service) snapshotLocked(version string) *graphSnapshot {
+// snapshotLocked 在持有 s.mu 时取得图、配置和所属缓存。
+func (s *Service) snapshotLocked() *graphSnapshot {
 	return &graphSnapshot{
-		version:     version,
 		graph:       s.graph,
 		reverseSet:  s.reverseSet,
 		displayOnly: s.displayOnly,
 		systems:     s.systems,
 		groupOf:     s.groupOf,
-		cache:       s.resultCache.Load(),
+		cache:       s.cache,
 	}
 }
 
@@ -256,7 +248,7 @@ func (s *Service) Query(ctx context.Context, startStation, endStation string) ([
 	}
 
 	key := startStation + "\x00" + endStation
-	if v, found := snap.cache.Load(key); found {
+	if v, found := snap.cache.results.Load(key); found {
 		return v.([]model.RoutePath), nil
 	}
 
@@ -268,12 +260,8 @@ func (s *Service) Query(ctx context.Context, startStation, endStation string) ([
 		_, ok := snap.displayOnly[lineID]
 		return ok
 	}
-	cfg := s.cfg()
-	// singleflight key 带版本号：避免地图刚更新的极短窗口内，旧版本的进行中计算与新版本的
-	// 新请求撞上同一个站点对，被误判成同一份计算而共享结果（缓存本身已按版本隔离，这里额外保护
-	// 的是"合并计算"这一步，而不是"读写缓存"这一步）。
-	inflightKey := snap.version + "\x00" + key
-	resultCh := s.inflight.DoChan(inflightKey, func() (any, error) {
+	cfg := snap.cache.cfg
+	resultCh := snap.cache.inflight.DoChan(key, func() (any, error) {
 		// 计算体用独立于任何调用者的 context——它可能同时被多个玩家的请求共享，不能被某一个
 		// 调用者的放弃/超时打断；但要给它自己的耗时上限，防止极端查询无限占用服务器 CPU。
 		computeCtx := context.Background()
@@ -293,7 +281,7 @@ func (s *Service) Query(ctx context.Context, startStation, endStation string) ([
 			IsDisplayOnly:    isDisplayOnly,
 			GroupMembers:     func(name string) []string { return snap.groupOf[name] },
 			Cfg:              cfg,
-			GlobalPricePerKm: s.globalPrice(),
+			GlobalPricePerKm: snap.cache.price,
 		}
 		result := ComputeCandidates(computeCtx, snap.graph, input)
 		if testComputeDoneHook != nil {
@@ -308,7 +296,7 @@ func (s *Service) Query(ctx context.Context, startStation, endStation string) ([
 		// 里非空结果的每一条都是完整实体化的真实路径（不存在"半条路径"），只是数量可能没达到 K 或
 		// 候选上限——这本来就是正常情况下（撞 maxPops/materializeCap）也会发生的事，缓存它好过
 		// 「这次白算一场、下次同样超时、永远拿不到任何结果」。
-		snap.cache.Store(key, result)
+		snap.cache.results.Store(key, result)
 		return result, nil
 	})
 

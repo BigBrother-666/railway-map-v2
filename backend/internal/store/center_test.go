@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"railway-map-backend/internal/model"
+	"railway-map-backend/internal/ride"
 )
 
 // 带 eventId 的乘车事件重复补发只落库一次，并同步写入 ride_event_players。
@@ -84,7 +85,7 @@ func TestFinalizeRecordsLineIDsAndStats(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := s.FinalizeRide("t1"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("t1"); err != nil {
 		t.Fatal(err)
 	}
 	var lineIDs string

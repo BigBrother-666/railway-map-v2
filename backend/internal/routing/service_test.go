@@ -42,7 +42,7 @@ func newTestService(t *testing.T, geojsonBytes []byte, version string) *Service 
 func newTestServiceWithConfig(t *testing.T, geojsonBytes []byte, version string, cfg config.RouteConfig) *Service {
 	t.Helper()
 	source := &fakeGeoSource{geojson: geojsonBytes, version: version}
-	return NewService(source, func() config.RouteConfig { return cfg }, func() float64 { return 0.2 })
+	return NewService(source, func() (config.RouteConfig, float64) { return cfg, 0.2 })
 }
 
 func geojsonFixture(t *testing.T) []byte {
@@ -293,7 +293,7 @@ func TestServiceQuery_StationGroupChangeInvalidatesCache(t *testing.T) {
 		SearchWeightDistance: 0.5, SearchWeightPrice: 0.5,
 		MinDirectResults: 1, MaxTransferResults: 3,
 	}
-	svc := NewService(source, func() config.RouteConfig { return cfg }, func() float64 { return 0.2 })
+	svc := NewService(source, func() (config.RouteConfig, float64) { return cfg, 0.2 })
 
 	got, err := svc.Query(context.Background(), "甲", "丁")
 	if err != nil {
@@ -315,5 +315,37 @@ func TestServiceQuery_StationGroupChangeInvalidatesCache(t *testing.T) {
 	legs := got[0].Journey.Legs
 	if legs[0].Stations[len(legs[0].Stations)-1] != "乙" || legs[1].Stations[0] != "丙" {
 		t.Errorf("unexpected legs: %v / %v", legs[0].Stations, legs[1].Stations)
+	}
+}
+
+func TestQueryDoesNotJoinPreviousConfig(t *testing.T) {
+	svc := newTestService(t, geojsonFixture(t), "v1")
+	var runs atomic.Int32
+	entered, release := make(chan struct{}), make(chan struct{})
+	testComputeHook = func() {
+		if runs.Add(1) == 1 {
+			close(entered)
+			<-release
+		}
+	}
+	defer func() { testComputeHook = nil }()
+	done := make(chan error, 1)
+	go func() { _, err := svc.Query(context.Background(), "A", "B"); done <- err }()
+	select {
+	case <-entered:
+	case err := <-done:
+		t.Fatalf("unexpected early return: %v", err)
+	}
+	cfg, price := svc.settings()
+	svc.settings = func() (config.RouteConfig, float64) { return cfg, price + 1 }
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_, err := svc.Query(ctx, "A", "B")
+	close(release)
+	if firstErr := <-done; firstErr != nil || err != nil {
+		t.Fatal(firstErr, err)
+	}
+	if runs.Load() != 2 {
+		t.Fatalf("got %d computations, want 2", runs.Load())
 	}
 }

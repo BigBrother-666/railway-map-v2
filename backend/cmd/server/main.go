@@ -27,6 +27,7 @@ import (
 	"railway-map-backend/internal/purchase"
 	"railway-map-backend/internal/rbac"
 	"railway-map-backend/internal/realtime"
+	"railway-map-backend/internal/ride"
 	"railway-map-backend/internal/routing"
 	"railway-map-backend/internal/settings"
 	"railway-map-backend/internal/store"
@@ -78,26 +79,27 @@ func main() {
 	}
 
 	cache := geo.NewCache(st)
-	st.SetGeometryProvider(cache)
+	rideSvc := ride.New(st, cache)
 	// plugin / realtime 参数读当前配置（web 端服务器配置修改后立即生效）
 	seconds := func(get func() int) func() time.Duration {
 		return func() time.Duration { return time.Duration(get()) * time.Second }
 	}
 	hub := ws.NewHub(func() int { return settingsSvc.Realtime().ClientSendBuffer }, nil, logger)
 	agg := realtime.NewAggregator(seconds(func() int { return settingsSvc.Realtime().TrainTimeoutSeconds }), hub)
-	agg.SetRideFinalizer(st, logger)
+	agg.SetRideFinalizer(rideSvc, logger)
 	hub.SetSnapshotter(agg)
 	stopSweeper := agg.StartSweeper()
 	defer stopSweeper()
 	logger.Info("Realtime aggregator started", "trainTimeoutSeconds", settingsSvc.Realtime().TrainTimeoutSeconds)
 
 	pluginServer := pluginlink.NewServer(pluginlink.Options{
-		SharedToken: cfg.Plugin.SharedToken,
-		Heartbeat:   seconds(func() int { return settingsSvc.Plugin().HeartbeatSeconds }),
-		Cache:       cache,
-		Aggregator:  agg,
-		Store:       st,
-		Logger:      logger,
+		SharedToken:   cfg.Plugin.SharedToken,
+		Heartbeat:     seconds(func() int { return settingsSvc.Plugin().HeartbeatSeconds }),
+		Cache:         cache,
+		Aggregator:    agg,
+		RideFinalizer: rideSvc,
+		Store:         st,
+		Logger:        logger,
 	})
 	orchestrator := purchase.New(pluginServer, seconds(func() int { return settingsSvc.Plugin().PurchaseTimeoutSeconds }))
 	pluginServer.SetPurchaseRouter(orchestrator)
@@ -125,7 +127,10 @@ func main() {
 	defer stopTiles()
 	go tileSvc.Run(tileCtx)
 
-	routingSvc := routing.NewService(cache, settingsSvc.Route, func() float64 { return settingsSvc.Frontend().DefaultPricePerKm })
+	routingSvc := routing.NewService(cache, func() (config.RouteConfig, float64) {
+		snap := settingsSvc.Current()
+		return snap.Route, snap.Frontend.DefaultPricePerKm
+	})
 
 	api := httpapi.New(httpapi.Options{
 		Cache: cache, Agg: agg, Plugin: pluginServer,
@@ -137,9 +142,9 @@ func main() {
 		RouteQueryRateLimitPerSecond: func() float64 { return settingsSvc.Route().QueryRateLimitPerSecond },
 	})
 	center := httpapi.NewCenter(httpapi.CenterOptions{
-		API: api, Store: st, Cache: cache, RBAC: rbacSvc, Settings: settingsSvc,
+		RequirePlayer: api.Auth.RequirePlayer, TileStatus: tileSvc.Status, Store: st, Cache: cache, RBAC: rbacSvc, Settings: settingsSvc,
 		Plugin: configRequester, PluginOnline: pluginServer.Online,
-		OnSettingsChanged: func() { routingSvc.InvalidateCache(); tileSvc.Reload() }, Logger: logger,
+		OnTilesChanged: tileSvc.Reload, Logger: logger,
 	})
 
 	r := buildRouter(cfg, api, center, pluginServer, hub, logger)
@@ -173,28 +178,28 @@ func buildRouter(cfg *config.Config, api *httpapi.API, center *httpapi.Center, p
 	r.Use(requestLogger(logger))
 	r.Use(corsMiddleware(cfg.Server.PublicBaseURL))
 
-	r.Get("/health", api.Health)
+	r.Get("/health", api.Map.Health)
 	r.Get("/internal/plugin", plugin.HandlePlugin)
 
 	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/config", api.Config)
-		r.Get("/meta", api.Meta)
-		r.Get("/geojson", api.Geojson)
-		r.Get("/lines", api.Lines)
-		r.Get("/systems", api.Systems)
-		r.Get("/stations", api.Stations)
-		r.Get("/trains", api.Trains)
-		r.Get("/tiles/{source}/{world}/{z}/{x}/{y}", api.Tile)
+		r.Get("/config", api.Map.Config)
+		r.Get("/meta", api.Map.Meta)
+		r.Get("/geojson", api.Map.Geojson)
+		r.Get("/lines", api.Map.Lines)
+		r.Get("/systems", api.Map.Systems)
+		r.Get("/stations", api.Map.Stations)
+		r.Get("/trains", api.Map.Trains)
+		r.Get("/tiles/{source}/{world}/{z}/{x}/{y}", api.Map.Tile)
 
-		r.Get("/auth/login", api.Login)
-		r.Get("/auth/callback", api.Callback)
-		r.Post("/auth/test-login", api.TestLogin)
-		r.Get("/auth/me", api.Me)
-		r.Get("/me/history", api.MyRideHistory)
-		r.Post("/auth/logout", api.Logout)
+		r.Get("/auth/login", api.Auth.Login)
+		r.Get("/auth/callback", api.Auth.Callback)
+		r.Post("/auth/test-login", api.Auth.TestLogin)
+		r.Get("/auth/me", api.Auth.Me)
+		r.Get("/me/history", api.History.MyRideHistory)
+		r.Post("/auth/logout", api.Auth.Logout)
 
-		r.Post("/route/query", api.RouteQuery)
-		r.Post("/purchase", api.Purchase)
+		r.Post("/route/query", api.Routes.RouteQuery)
+		r.Post("/purchase", api.Orders.Purchase)
 		r.Get("/realtime", hub.HandleWS)
 
 		// 个人中心：每个接口都在后端独立校验登录与权限

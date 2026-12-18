@@ -11,8 +11,6 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 	_ "modernc.org/sqlite"
-
-	"railway-map-backend/internal/model"
 )
 
 type dialect string
@@ -26,18 +24,6 @@ const (
 type Store struct {
 	db      *sql.DB
 	dialect dialect
-	// geometry 在乘车历史结算时截取线路坐标快照（可为 nil，此时不存快照）
-	geometry RouteGeometryProvider
-}
-
-// RouteGeometryProvider 按节点序列截取线路坐标快照（由 geo.Cache 实现，接口注入避免 store→geo 循环依赖）。
-type RouteGeometryProvider interface {
-	RouteGeometry(nodeIDs, segmentLineIDs, lineIDs []string) (geom *model.RouteGeometry, meters float64, complete bool)
-}
-
-// SetGeometryProvider 注入线路坐标快照提供者。
-func (s *Store) SetGeometryProvider(p RouteGeometryProvider) {
-	s.geometry = p
 }
 
 // Open connects to the configured database and runs migrations.

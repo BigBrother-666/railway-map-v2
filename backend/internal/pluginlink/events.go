@@ -54,6 +54,9 @@ func (s *Server) ack(eventID string) {
 // scheduleReplayFinalize 记录补发事件涉及的列车，并在补发停顿 replayFinalizeDelay 后统一结算。
 // 实时链路里乘车历史在列车从实时数据中消失时结算；补发事件对应的列车通常早已消失，不会再触发结算。
 func (s *Server) scheduleReplayFinalize(trainID string) {
+	if s.finalizer == nil {
+		return
+	}
 	s.replayMu.Lock()
 	defer s.replayMu.Unlock()
 	if s.replayTrains == nil {
@@ -76,7 +79,7 @@ func (s *Server) finalizeReplayed() {
 		if s.agg != nil && s.agg.Has(id) {
 			continue
 		}
-		if err := s.store.FinalizeRide(id); err != nil {
+		if err := s.finalizer.FinalizeRide(id); err != nil {
 			s.logger.Warn("Failed to finalize replayed ride", "err", err, "trainId", id)
 		}
 	}

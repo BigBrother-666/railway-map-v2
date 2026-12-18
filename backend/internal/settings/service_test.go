@@ -5,7 +5,9 @@ import (
 	"io"
 	"log/slog"
 	"path/filepath"
+	"reflect"
 	"testing"
+	"time"
 
 	"railway-map-backend/internal/config"
 	"railway-map-backend/internal/store"
@@ -261,5 +263,58 @@ func TestWorldTilesLegacyYAML(t *testing.T) {
 	}
 	if w := s.Tiles().Worlds["yml"]; len(w) != 1 || w[0].Static.Zoom != 5 {
 		t.Errorf("worlds = %+v", s.Tiles().Worlds)
+	}
+}
+
+// 在前端配置落库、读取元数据时暂停，模拟另一个管理员同时修改插件配置。
+type pausedStore struct {
+	Store
+	entered, release chan struct{}
+}
+
+func (p pausedStore) LoadSetting(section string) (*store.Setting, error) {
+	if section == SectionFrontend {
+		close(p.entered)
+		<-p.release
+	}
+	return p.Store.LoadSetting(section)
+}
+func TestConcurrentSectionUpdates(t *testing.T) {
+	st := openStore(t)
+	s, err := New(st, config.LegacySections{}, quiet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := pausedStore{st, make(chan struct{}), make(chan struct{})}
+	s.store = p
+	f := s.Frontend()
+	f.CurrencyName = "Gold"
+	plugin := s.Plugin()
+	plugin.HeartbeatSeconds = 20
+	first, second := make(chan error, 1), make(chan error, 1)
+	go func() { first <- s.UpdateFrontend(f, "a") }()
+	select {
+	case <-p.entered:
+	case err := <-first:
+		t.Fatalf("unexpected early return: %v", err)
+	}
+	go func() { second <- s.UpdatePlugin(plugin, "b") }()
+	var secondErr error
+	select {
+	case secondErr = <-second:
+		close(p.release)
+	case <-time.After(100 * time.Millisecond):
+		close(p.release)
+		secondErr = <-second
+	}
+	if err := <-first; err != nil || secondErr != nil {
+		t.Fatal(err, secondErr)
+	}
+	saved, err := New(st, config.LegacySections{}, quiet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Frontend().CurrencyName != "Gold" || s.Plugin() != plugin || !reflect.DeepEqual(s.Current(), saved.Current()) {
+		t.Fatalf("inconsistent snapshots: heartbeat in memory %d, persisted %d", s.Plugin().HeartbeatSeconds, saved.Plugin().HeartbeatSeconds)
 	}
 }

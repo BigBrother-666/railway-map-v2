@@ -65,7 +65,7 @@ func TestService_LinesChangeInvalidatesCache(t *testing.T) {
 	}
 	source := &fakeGeoSource{geojson: b, version: "v1", lines: []byte(`[{"id":"L1"},{"id":"L2"}]`), linesVer: "l1"}
 	cfg := config.RouteConfig{MaxDistanceResults: 5, MaxPriceResults: 5, SearchWeightDistance: 0.5, SearchWeightPrice: 0.5, MinDirectResults: 1}
-	svc := NewService(source, func() config.RouteConfig { return cfg }, func() float64 { return 0.2 })
+	svc := NewService(source, func() (config.RouteConfig, float64) { return cfg, 0.2 })
 
 	first, err := svc.Query(context.Background(), "A", "B")
 	if err != nil || len(first) == 0 || first[0].LineIDSequence[0] != "L1" {

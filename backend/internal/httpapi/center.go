@@ -14,41 +14,44 @@ import (
 	"railway-map-backend/internal/rbac"
 	"railway-map-backend/internal/settings"
 	"railway-map-backend/internal/store"
+	"railway-map-backend/internal/tilesource"
 )
 
 // Center 是个人中心（/api/v1/me/*、/api/v1/admin/*）的 handler 集合。
 // 每个受保护接口都在后端独立校验登录与权限，前端菜单可见性只是体验层。
 type Center struct {
-	api      *API
-	store    *store.Store
-	cache    *geo.Cache
-	rbac     *rbac.Service
-	settings *settings.Service
-	plugin   *pluginconfig.Requester
-	online   func() bool
-	logger   *slog.Logger
-	// onSettingsChanged 在服务器配置保存 / 重置后调用（作废寻路结果缓存等）。
-	onSettingsChanged func()
+	requirePlayer RequirePlayerFunc
+	tileStatus    func() tilesource.Status
+	store         *store.Store
+	cache         *geo.Cache
+	rbac          *rbac.Service
+	settings      *settings.Service
+	plugin        *pluginconfig.Requester
+	online        func() bool
+	logger        *slog.Logger
+	// onTilesChanged 在瓦片配置保存或重置后调用。
+	onTilesChanged func()
 }
 
 // CenterOptions 聚合构建 Center 所需依赖。
 type CenterOptions struct {
-	API               *API
-	Store             *store.Store
-	Cache             *geo.Cache
-	RBAC              *rbac.Service
-	Settings          *settings.Service
-	Plugin            *pluginconfig.Requester
-	PluginOnline      func() bool
-	OnSettingsChanged func()
-	Logger            *slog.Logger
+	RequirePlayer  RequirePlayerFunc
+	TileStatus     func() tilesource.Status
+	Store          *store.Store
+	Cache          *geo.Cache
+	RBAC           *rbac.Service
+	Settings       *settings.Service
+	Plugin         *pluginconfig.Requester
+	PluginOnline   func() bool
+	OnTilesChanged func()
+	Logger         *slog.Logger
 }
 
 // NewCenter 创建个人中心 handler。
 func NewCenter(o CenterOptions) *Center {
 	return &Center{
-		api: o.API, store: o.Store, cache: o.Cache, rbac: o.RBAC, settings: o.Settings,
-		plugin: o.Plugin, online: o.PluginOnline, logger: o.Logger, onSettingsChanged: o.OnSettingsChanged,
+		requirePlayer: o.RequirePlayer, tileStatus: o.TileStatus, store: o.Store, cache: o.Cache, rbac: o.RBAC, settings: o.Settings,
+		plugin: o.Plugin, online: o.PluginOnline, logger: o.Logger, onTilesChanged: o.OnTilesChanged,
 	}
 }
 
@@ -64,7 +67,7 @@ const (
 // RequireLogin 要求已登录；把玩家与其权限放入 context。
 func (c *Center) RequireLogin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		player := c.api.requirePlayer(w, r)
+		player := c.requirePlayer(w, r)
 		if player == nil {
 			return
 		}

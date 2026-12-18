@@ -11,6 +11,12 @@ BiliCraftTicketSystem 的网页线路图项目。仓库包含 Go 后端、React 
 
 后端位于游戏插件和浏览器前端之间：插件通过 `/internal/plugin` 推送 `geojson`、铁路系统信息、线路信息、列车遥测、购票结果和网页登录绑定；前端通过 `/api/v1/*` 获取数据并通过 `/api/v1/realtime` 接收实时列车数据。
 
+## 后端模块
+
+- `cmd/server` 组装服务和路由。`internal/httpapi` 分开处理地图、登录、历史、购票和寻路请求，个人中心共用登录校验。
+- `internal/settings` 串行保存配置并发布只读快照。`internal/routing` 从同一快照读取寻路参数和默认票价，参数变化后隔离缓存和进行中的计算。
+- `internal/ride` 统一处理实时列车消失和离线补发后的乘车结算，向 `geo` 获取线路快照，通过 `store` 读写乘车数据。
+
 ## 本地开发
 
 后端：

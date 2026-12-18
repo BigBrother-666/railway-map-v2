@@ -36,6 +36,7 @@ type Server struct {
 	cache          *geo.Cache
 	agg            *realtime.Aggregator
 	store          *store.Store
+	finalizer      realtime.RideFinalizer
 	purchaseRouter PurchaseRouter
 	configRouter   ConfigRouter
 	logger         *slog.Logger
@@ -58,6 +59,7 @@ type Options struct {
 	Cache          *geo.Cache
 	Aggregator     *realtime.Aggregator
 	Store          *store.Store
+	RideFinalizer  realtime.RideFinalizer
 	PurchaseRouter PurchaseRouter
 	Logger         *slog.Logger
 }
@@ -70,6 +72,7 @@ func NewServer(o Options) *Server {
 		cache:          o.Cache,
 		agg:            o.Aggregator,
 		store:          o.Store,
+		finalizer:      o.RideFinalizer,
 		purchaseRouter: o.PurchaseRouter,
 		logger:         o.Logger,
 	}

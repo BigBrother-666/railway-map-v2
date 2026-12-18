@@ -87,7 +87,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	fp.req = pluginconfig.New(fp, func() time.Duration { return time.Second })
 	api := New(Options{Auth: authSvc, Frontend: set.Frontend, Logger: logger})
 	c := NewCenter(CenterOptions{
-		API: api, Store: st, Cache: cache, RBAC: rb, Settings: set,
+		RequirePlayer: api.Auth.RequirePlayer, Store: st, Cache: cache, RBAC: rb, Settings: set,
 		Plugin: fp.req, PluginOnline: fp.Online, Logger: logger,
 	})
 	r := chi.NewRouter()

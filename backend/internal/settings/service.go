@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sync"
 	"sync/atomic"
 
 	"railway-map-backend/internal/config"
@@ -61,9 +62,10 @@ type Snapshot struct {
 
 // Service 持有当前生效配置。
 type Service struct {
-	store  Store
-	logger *slog.Logger
-	cur    atomic.Pointer[Snapshot]
+	store   Store
+	logger  *slog.Logger
+	writeMu sync.Mutex // 串行化校验、持久化和发布，读者仍可无锁读取快照。
+	cur     atomic.Pointer[Snapshot]
 }
 
 // New 从数据库加载配置；数据库中某段不存在而旧 config.yml 中仍有该段时，一次性导入数据库。
@@ -199,6 +201,8 @@ func Defaults() Values {
 
 // UpdateFrontend 校验并整段保存前端配置，成功后立即生效。
 func (s *Service) UpdateFrontend(f config.FrontendConfig, actor string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	if errs := ValidateFrontend(f, s.Tiles()); len(errs) > 0 {
 		return errs
 	}
@@ -212,6 +216,8 @@ func (s *Service) UpdateFrontend(f config.FrontendConfig, actor string) error {
 
 // UpdateRoute 校验并整段保存路线查询参数，成功后立即生效。
 func (s *Service) UpdateRoute(r config.RouteConfig, actor string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	if errs := ValidateRoute(r); len(errs) > 0 {
 		return errs
 	}
@@ -225,6 +231,8 @@ func (s *Service) UpdateRoute(r config.RouteConfig, actor string) error {
 
 // UpdatePlugin 校验并整段保存插件链路参数，成功后立即生效。
 func (s *Service) UpdatePlugin(p config.PluginSettings, actor string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	if errs := ValidatePlugin(p); len(errs) > 0 {
 		return errs
 	}
@@ -238,6 +246,8 @@ func (s *Service) UpdatePlugin(p config.PluginSettings, actor string) error {
 
 // UpdateRealtime 校验并整段保存实时列车参数，成功后立即生效（发送缓冲只影响新连接）。
 func (s *Service) UpdateRealtime(r config.RealtimeConfig, actor string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	if errs := ValidateRealtime(r); len(errs) > 0 {
 		return errs
 	}
@@ -251,6 +261,8 @@ func (s *Service) UpdateRealtime(r config.RealtimeConfig, actor string) error {
 
 // UpdateTiles 校验并整段保存世界底图配置，成功后立即生效（来源变化由 tilesource.Service 重新发现）。
 func (s *Service) UpdateTiles(t config.TilesConfig, actor string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	if errs := ValidateTiles(t, s.Frontend().DefaultWorld); len(errs) > 0 {
 		return errs
 	}
@@ -264,6 +276,8 @@ func (s *Service) UpdateTiles(t config.TilesConfig, actor string) error {
 
 // Reset 删除某段数据库记录，恢复代码默认值。
 func (s *Service) Reset(section string) error {
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
 	d := Defaults()
 	var mut func(*Snapshot)
 	switch section {

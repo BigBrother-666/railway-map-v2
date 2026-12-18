@@ -264,11 +264,11 @@ func (c *Center) GetSettings(w http.ResponseWriter, r *http.Request) {
 
 // TileSourcesStatus 返回外部地图来源的发现状态与世界匹配情况（GET /admin/settings/tiles/status）。
 func (c *Center) TileSourcesStatus(w http.ResponseWriter, r *http.Request) {
-	if c.api.tiles == nil {
+	if c.tileStatus == nil {
 		writeJSON(w, http.StatusOK, tilesource.Status{Sources: []tilesource.SourceStatus{}})
 		return
 	}
-	writeJSON(w, http.StatusOK, c.api.tiles.Status())
+	writeJSON(w, http.StatusOK, c.tileStatus())
 }
 
 // UpdateSettings 整段保存一段配置（PUT /admin/settings/{section}）。
@@ -337,8 +337,8 @@ func (c *Center) UpdateSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal-error", "保存失败")
 		return
 	}
-	if c.onSettingsChanged != nil {
-		c.onSettingsChanged()
+	if section == settings.SectionTiles && c.onTilesChanged != nil {
+		c.onTilesChanged()
 	}
 	c.audit(r, "settings.update", section, map[string]any{"before": before, "after": after}, true, "")
 	c.GetSettings(w, r)
@@ -356,8 +356,8 @@ func (c *Center) ResetSettings(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "internal-error", "恢复默认失败")
 		return
 	}
-	if c.onSettingsChanged != nil {
-		c.onSettingsChanged()
+	if section == settings.SectionTiles && c.onTilesChanged != nil {
+		c.onTilesChanged()
 	}
 	c.audit(r, "settings.reset", section, nil, true, "")
 	c.GetSettings(w, r)

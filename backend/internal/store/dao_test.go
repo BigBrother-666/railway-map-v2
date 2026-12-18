@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"railway-map-backend/internal/model"
+	"railway-map-backend/internal/ride"
 )
 
 func TestRidePlayersMappingIsGlobal(t *testing.T) {
@@ -69,7 +70,7 @@ func TestCommonRideHistoryUsesCompletedPlatformInterval(t *testing.T) {
 			t.Fatalf("record ride event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-common"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-common"); err != nil {
 		t.Fatalf("finalize ride: %v", err)
 	}
 
@@ -110,7 +111,7 @@ func TestExpressRideHistoryRequiresPaymentRouteCoverage(t *testing.T) {
 			t.Fatalf("record missing-passenger event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-miss"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-miss"); err != nil {
 		t.Fatalf("finalize missing ride: %v", err)
 	}
 	history, err := s.ListRideHistory(player.UUID, 1, 10)
@@ -133,7 +134,7 @@ func TestExpressRideHistoryRequiresPaymentRouteCoverage(t *testing.T) {
 			t.Fatalf("record full event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-full"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-full"); err != nil {
 		t.Fatalf("finalize full ride: %v", err)
 	}
 	history, err = s.ListRideHistory(player.UUID, 1, 10)
@@ -176,7 +177,7 @@ func TestExpressRideHistoryAllowsExtraNodesBeyondRoute(t *testing.T) {
 			t.Fatalf("record extra-node event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-extra"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-extra"); err != nil {
 		t.Fatalf("finalize extra ride: %v", err)
 	}
 	history, err := s.ListRideHistory(player.UUID, 1, 10)
@@ -217,7 +218,7 @@ func TestExpressRideHistoryRecordsLoopBackToStart(t *testing.T) {
 			t.Fatalf("record loop event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-loop"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-loop"); err != nil {
 		t.Fatalf("finalize loop ride: %v", err)
 	}
 	history, err := s.ListRideHistory(player.UUID, 1, 10)
@@ -255,7 +256,7 @@ func TestExpressRideHistoryRejectsIncompleteLoop(t *testing.T) {
 			t.Fatalf("record half-loop event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-half"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-half"); err != nil {
 		t.Fatalf("finalize half loop: %v", err)
 	}
 	history, err := s.ListRideHistory(player.UUID, 1, 10)
@@ -285,7 +286,7 @@ func TestCommonRideHistoryRecordsLoopRoute(t *testing.T) {
 			t.Fatalf("record ride event %s: %v", ev.NodeID, err)
 		}
 	}
-	if err := s.FinalizeRide("train-loop"); err != nil {
+	if err := ride.New(s, nil).FinalizeRide("train-loop"); err != nil {
 		t.Fatalf("finalize loop ride: %v", err)
 	}
 	history, err := s.ListRideHistory(player.UUID, 1, 10)
@@ -358,7 +359,7 @@ func payment(trainID string, player model.Player, route []string) model.RidePaym
 	}
 }
 
-// fakeGeometry 是固定返回快照的 RouteGeometryProvider（测试用）。
+// fakeGeometry 是固定返回快照的 ride.GeometryProvider（测试用）。
 type fakeGeometry struct {
 	geom   *model.RouteGeometry
 	meters float64
@@ -379,7 +380,7 @@ func TestRideHistoryStoresGeometrySnapshot(t *testing.T) {
 		Start: []float64{0, 0},
 		End:   []float64{10, 0},
 	}
-	s.SetGeometryProvider(fakeGeometry{geom: geom, meters: 1500})
+	svc := ride.New(s, fakeGeometry{geom: geom, meters: 1500})
 	player := model.Player{UUID: "uuid-1", Name: "Steve"}
 	for _, ev := range []model.RideEventData{
 		commonEvent("train-geo", "node-a", "A", 1000, player),
@@ -389,8 +390,12 @@ func TestRideHistoryStoresGeometrySnapshot(t *testing.T) {
 			t.Fatalf("record event: %v", err)
 		}
 	}
-	if err := s.FinalizeRide("train-geo"); err != nil {
+	if err := svc.FinalizeRide("train-geo"); err != nil {
 		t.Fatalf("finalize: %v", err)
+	}
+	// 补发时即使线路已删除，也应保留首次结算的快照且只有一行。
+	if err := ride.New(s, nil).FinalizeRide("train-geo"); err != nil {
+		t.Fatal(err)
 	}
 	history, err := s.ListRideHistory(player.UUID, 1, 10)
 	if err != nil || len(history.Items) != 1 {
@@ -446,7 +451,7 @@ func TestExpressRideHistoryStoresSegmentLineIDs(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if err := s.FinalizeRide(tc.train); err != nil {
+		if err := ride.New(s, nil).FinalizeRide(tc.train); err != nil {
 			t.Fatal(err)
 		}
 	}

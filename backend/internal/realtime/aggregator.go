@@ -17,7 +17,7 @@ type Broadcaster interface {
 	Broadcast(msgType string, payload any)
 }
 
-// RideFinalizer 在列车消失（显式 removed / 超时清除）时结算乘车历史（由 store 实现）。
+// RideFinalizer 在列车消失（显式 removed / 超时清除）时结算乘车历史（由 ride.Service 实现）。
 type RideFinalizer interface {
 	FinalizeRide(trainID string) error
 }
