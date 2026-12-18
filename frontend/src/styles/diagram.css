@@ -123,3 +123,30 @@
     gap: 7px;
   }
 }
+
+.route-diagram-scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.route-diagram-frame {
+  position: relative;
+  margin: 0 auto;
+  overflow: clip;
+}
+.route-diagram-frame .route-diagram {
+  position: absolute;
+  max-width: none;
+  transform-origin: top left;
+  transform: rotate(90deg);
+  --diagram-icon-correction: -90deg;
+}
+.route-diagram-frame .route-diagram-station-text {
+  stroke-width: 0.8px;
+  text-anchor: start;
+  transform: rotate(-60deg);
+}
+/* 竖图左侧的站名旋转后位于上排，首字靠近站点，向右上方延伸。 */
+.route-diagram-frame .route-diagram-station-text[text-anchor="end"] {
+  transform: rotate(-120deg);
+}

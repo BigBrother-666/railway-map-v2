@@ -5,6 +5,7 @@ import type { FeatureCollection, LineStringProps, Train } from '../types';
 import type { RouteGraph } from '../routing/graph';
 import { resolveRouteEdges } from '../routing/routeEdges';
 import {
+  DiagramCanvas,
   DIAGRAM_PAD,
   LABEL_EDGE_MARGIN,
   StationDots,
@@ -14,7 +15,7 @@ import {
   edgeKey,
   polylineLength,
   projectPointToAxisSegment,
-  useAvailableDiagramHeight,
+  useDiagramSpace,
   type AxisSegment,
   type Point2,
 } from './LineRouteDiagram';
@@ -51,7 +52,7 @@ export interface ExpressAxis {
   midStations: { name: string; progress: number }[];
 }
 
-/** 快速车路线图：一条竖线，两端为始发 / 终到站，颜色按经过线路的长度比例渐变，列车圆点沿线移动。 */
+/** 快速车路线图：一条直线，两端为始发 / 终到站，颜色按经过线路的长度比例渐变，列车圆点沿线移动。 */
 export function ExpressRouteDiagram({ train }: { train: Train }) {
   const geojson = useStore((s) => s.geojson);
   const graph = useStore((s) => s.graph);
@@ -60,7 +61,7 @@ export function ExpressRouteDiagram({ train }: { train: Train }) {
   const cfg = getConfig().routeDiagram;
   const trainIcons = getConfig().trainIcons;
   const cardRef = useRef<HTMLDivElement>(null);
-  const availableHeight = useAvailableDiagramHeight(cardRef);
+  const { horizontal, available } = useDiagramSpace(cardRef);
   const gradientId = `express-gradient-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
 
   // 依赖路线内容而非整个 train 对象，避免位置刷新时反复重建路线轴。
@@ -81,7 +82,7 @@ export function ExpressRouteDiagram({ train }: { train: Train }) {
   const enOf = (name: string) => stationAliases[name] || undefined;
 
   const minHeight = Math.max(80, Number.isFinite(cfg.expressMinHeightPx) ? cfg.expressMinHeightPx : 240);
-  const height = Math.max(minHeight, availableHeight ?? minHeight);
+  const height = Math.max(minHeight, available ?? minHeight);
   const top = DIAGRAM_PAD;
   const trackLength = height - DIAGRAM_PAD * 2;
   const xTrack = DIAGRAM_WIDTH / 2;
@@ -97,7 +98,7 @@ export function ExpressRouteDiagram({ train }: { train: Train }) {
     <div className="panel-section route-diagram-section">
       <div className="label">路线图</div>
       <div ref={cardRef} className="route-diagram-card straight">
-        <div className="route-diagram route-diagram-straight" style={{ width: DIAGRAM_WIDTH, height }}>
+        <DiagramCanvas horizontal={horizontal} kind="straight" width={DIAGRAM_WIDTH} height={height}>
           <svg className="route-diagram-path-svg" viewBox={`0 0 ${DIAGRAM_WIDTH} ${height}`} aria-hidden="true">
             <defs>
               {/* 竖线包围盒宽度为 0，必须用 userSpaceOnUse，否则 objectBoundingBox 渐变不生效 */}
@@ -125,7 +126,7 @@ export function ExpressRouteDiagram({ train }: { train: Train }) {
                 r={Math.max(2, trackWidth * 0.4)}
               />
             ))}
-            {pickMidLabels(axis.midStations.map((s) => yOf(s.progress)), yOf(0), yOf(1)).map((i) => {
+            {pickMidLabels(axis.midStations.map((s) => yOf(s.progress)), yOf(0), yOf(1), horizontal).map((i) => {
               const station = axis.midStations[i];
               return (
                 <StationLabel
@@ -161,7 +162,7 @@ export function ExpressRouteDiagram({ train }: { train: Train }) {
               style={{ left: xTrack, top: yOf(progress) }}
             />
           )}
-        </div>
+        </DiagramCanvas>
         {progress == null && <div className="route-diagram-empty">列车当前不在路线上</div>}
       </div>
     </div>
@@ -263,12 +264,13 @@ export function buildExpressAxis(
  * 选出可显示站名的中途站下标：与上一个已显示标签（含始发站）及终到站标签不重叠的才显示，
  * 站点密集时省略部分站名，刻度点仍全部保留。
  */
-export function pickMidLabels(ys: number[], startY: number, endY: number): number[] {
+export function pickMidLabels(ys: number[], startY: number, endY: number, horizontal = false): number[] {
+  const scale = horizontal ? 2 : 1;
   const picked: number[] = [];
-  let lastBottom = startY + END_LABEL_HALF_HEIGHT;
-  const endTop = endY - END_LABEL_HALF_HEIGHT;
+  let lastBottom = startY + scale * END_LABEL_HALF_HEIGHT;
+  const endTop = endY - scale * END_LABEL_HALF_HEIGHT;
   ys.forEach((y, i) => {
-    const half = MID_LABEL_HEIGHT / 2;
+    const half = scale * MID_LABEL_HEIGHT / 2;
     if (y - half >= lastBottom && y + half <= endTop) {
       picked.push(i);
       lastBottom = y + half;

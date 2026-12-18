@@ -18,14 +18,14 @@ const legs = names.slice(1).map((end, i) => ({
   segments: [],
 }));
 
-async function setup(page: Page) {
+async function setup(page: Page, config = {}) {
   const errors: string[] = [];
   const orders: unknown[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const data: Record<string, unknown> = {
-    config: {},
+    config,
     meta: { online: true },
-    stations: { aliases: { 南站: 'South' }, groups: {} },
+    stations: { aliases: { 南站: 'South', 东站: 'East Interchange', 西站: 'West Interchange' }, groups: {} },
     systems: [{ id: 'S', name: '铁路' }],
     lines: [{ id: 'L', name: '一号线', color: '#1c85ed', systemId: 'S', stations: names }],
     geojson: {
@@ -272,4 +272,40 @@ test.describe('触控设备', () => {
     }
     expect(errors).toEqual([]);
   });
+});
+
+test('底抽屉线路图顺时针旋转并沿用站距配置，切回侧栏后恢复竖排', async ({ page }) => {
+  const { errors } = await setup(page, { routeDiagram: { minStationGapPx: 32, maxStationGapPx: 60 } });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://rail.test/');
+  await page.locator('.map-search-toggle').click();
+  await page.locator('.map-search input').fill('一号线');
+  await page.getByRole('option', { name: /一号线/ }).click();
+  const frame = page.locator('.route-diagram-frame');
+  await expect(frame).toBeVisible();
+  await frame.scrollIntoViewIfNeeded();
+  const dots = page.locator('.route-diagram-dot-svg');
+  const first = await dots.first().boundingBox();
+  const second = await dots.nth(1).boundingBox();
+  expect(first!.x - second!.x).toBeCloseTo(32);
+  expect(first!.y).toBeCloseTo(second!.y);
+  const label = page.locator('.route-diagram-station-text').first();
+  const matrix = await label.evaluate((el) => {
+    const { a, b } = (el as SVGTextElement).getScreenCTM()!;
+    return { a, b };
+  });
+  expect(matrix.a).toBeCloseTo(Math.cos(Math.PI / 6));
+  expect(matrix.b).toBeCloseTo(-0.5);
+  await expect(label).toHaveCSS('text-anchor', 'start');
+  const bilingual = page.locator('.route-diagram-station-text').nth(1).locator('tspan');
+  await expect(bilingual.first()).toHaveCSS('font-size', '9px');
+  await expect(bilingual.last()).toHaveCSS('font-size', '6.5px');
+  const ys = await bilingual.evaluateAll((lines) => lines.map((line) => Number(line.getAttribute('y'))));
+  expect(ys[1] - ys[0]).toBeCloseTo(7.75);
+  await capture(page, 'drawer-line');
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(frame).toHaveCount(0);
+  await expect(label).toHaveCSS('transform', 'none');
+  expect((await dots.nth(1).boundingBox())!.y - (await dots.first().boundingBox())!.y).toBeCloseTo(60);
+  expect(errors).toEqual([]);
 });
