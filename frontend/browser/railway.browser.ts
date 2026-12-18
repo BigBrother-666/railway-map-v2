@@ -119,8 +119,11 @@ test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({
     await route.fulfill({ headers: { 'X-Geo-Version': 'snapshot' }, json: {
       type: 'FeatureCollection', features: [
         ...features,
-        { type: 'Feature', geometry: { type: 'LineString', coordinates: [[0,0],[160,80]] },
-          properties: { id: 'ab', lineId: 'L', from: '北站', to: '西站', world: 'world1', layer: 0 } },
+        ...legs.map((leg, i) => ({
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: [features[i].geometry.coordinates, features[i+1].geometry.coordinates] },
+          properties: { id: String(i), lineId: 'L', from: leg.nodeIds[0], to: leg.nodeIds[1], world: 'world1', layer: 0 },
+        })),
         { ...features[0], properties: { ...features[0].properties, world: 'world2' } },
       ],
     } });
@@ -131,7 +134,8 @@ test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({
     if (requests.length === 1) return route.fulfill({status: 503});
     const hot = world === 'world1';
     await route.fulfill({ json: { world, geoVersion: 'snapshot', days: hot ? 0 : 7, start: 0,
-      end: Date.now(), rides: 4, max: hot ? 4 : 0, segments: hot ? [{features: [4], count: 4}] : [] } });
+      end: Date.now(), rides: 113, max: hot ? 113 : 0,
+      segments: hot ? [5, 20, 113].map((count, i) => ({ features: [features.length + i], count })) : [] } });
   });
   await page.goto('http://rail.test/');
   const toggle = page.getByRole('switch', {name: '热力图'});
@@ -140,7 +144,20 @@ test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({
   await toggle.click();
   await page.getByRole('button', {name: '重试'}).click();
   await expect(page.getByText('全部历史 · 区段经过人次')).toBeVisible();
-  await expect(page.getByText('4 人次', {exact: true})).toBeVisible();
+  const ticks = page.locator('.heat-tick span');
+  await expect(ticks).toHaveText(['5', '20', '113 人次']);
+  const ramp = page.locator('.heat-ramp').first();
+  const initialRamp = await ramp.evaluate(el => getComputedStyle(el).backgroundImage);
+  // Auto may resolve to light already; explicitly switch through light to dark.
+  await page.locator('.theme-toggle').click();
+  await page.locator('.theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-map-theme', 'dark');
+  await expect(ramp).toHaveCSS('background-image', /255, 225, 212/);
+  await page.locator('.theme-toggle').click();
+  await expect(ramp).toHaveCSS('background-image', initialRamp);
+  await page.locator('.sidebar-right-toggle').click();
+  await page.locator('.sidebar-right').getByRole('switch').click();
+  await expect(ticks).toHaveText(['5', '20', '113 人次']);
   await page.getByLabel('世界', {exact:true}).selectOption('world2');
   await expect(page.getByText('当前世界无可映射区段')).toBeVisible();
   await expect(page.getByText('近 7 天 · 区段经过人次')).toBeVisible();
