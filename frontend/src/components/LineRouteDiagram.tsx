@@ -3,11 +3,10 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject }
 import { getConfig } from '../config';
 import { useStore } from '../store/useStore';
 import type { Line } from '../types';
-import { buildLineAxis, locateTrainOnAxis, assignTrainLanes, clamp, type Point2, type TrainMarker } from './line/axis';
+import { buildLineAxis, locateTrainOnAxis, clamp, type Point2, type TrainMarker } from './line/axis';
 import { measurerFor, truncateText, wrapText } from './line/labels';
 export * from './line/axis';
 export { truncateText, wrapText } from './line/labels';
-const TRAIN_LANE_OFFSET_PX = 14;
 export const DIAGRAM_PAD = 18;
 const FOLD_RADIUS_MAX = 26;
 const RING_RADIUS_MAX = 46;
@@ -29,12 +28,9 @@ export function LineRouteDiagram({ line }: { line: Line }) {
   const axis = buildLineAxis(line, geojson, graph);
   if (!axis) return null;
 
-  const markers = assignTrainLanes(
-    [...trains.values()]
-      .map((train) => locateTrainOnAxis(train, line.id, axis, cfg.projectionThresholdBlocks))
-      .filter((m): m is TrainMarker => m != null),
-    cfg.trainClusterProgress,
-  );
+  const markers = [...trains.values()]
+    .map((train) => locateTrainOnAxis(train, line.id, axis, cfg.projectionThresholdBlocks))
+    .filter((m): m is TrainMarker => m != null);
 
   const trainIconScale = clamp(cfg.trainIconScale, 0.25, 2);
   const trackWidth = clamp(cfg.trackWidthPx, 1, 20);
@@ -230,7 +226,7 @@ function FoldedDiagram({
             src={marker.train.express ? icons.express : icons.normal}
             scale={trainIconScale}
             onClick={onTrainClick}
-            style={{ left: p.x + marker.lane * TRAIN_LANE_OFFSET_PX, top: p.z }}
+            style={{ left: p.x, top: p.z }}
           />
         );
       })}
@@ -315,7 +311,6 @@ function RingDiagram({
       </svg>
       {markers.map((marker) => {
         const p = pointOf(marker.progress);
-        const side = p.x > outerWidth / 2 ? 1 : -1;
         return (
           <TrainIcon
             key={marker.train.trainId}
@@ -323,7 +318,7 @@ function RingDiagram({
             src={marker.train.express ? icons.express : icons.normal}
             scale={trainIconScale}
             onClick={onTrainClick}
-            style={{ left: p.x + marker.lane * TRAIN_LANE_OFFSET_PX * side, top: p.z }}
+            style={{ left: p.x, top: p.z }}
           />
         );
       })}

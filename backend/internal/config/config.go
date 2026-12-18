@@ -285,14 +285,12 @@ type MapStyleConfig struct {
 	StationEnTextSize         float64 `yaml:"stationEnTextSize" json:"stationEnTextSize"` // 车站别名（显示在中文名下方）的字号
 	StationMergePixelDistance float64 `yaml:"stationMergePixelDistance" json:"stationMergePixelDistance"`
 	TrainIconSize             float64 `yaml:"trainIconSize" json:"trainIconSize"`
-	TrainFocusZoom            float64 `yaml:"trainFocusZoom" json:"trainFocusZoom"`
 }
 
 type RouteDiagramConfig struct {
 	ProjectionThresholdBlocks float64 `yaml:"projectionThresholdBlocks" json:"projectionThresholdBlocks"`
 	MinStationGapPx           float64 `yaml:"minStationGapPx" json:"minStationGapPx"` // 路线图相邻车站最小间距（px）
 	MaxStationGapPx           float64 `yaml:"maxStationGapPx" json:"maxStationGapPx"` // 路线图相邻车站最大间距（px）
-	TrainClusterProgress      float64 `yaml:"trainClusterProgress" json:"trainClusterProgress"`
 	TrainIconScale            float64 `yaml:"trainIconScale" json:"trainIconScale"`
 	TrackWidthPx              float64 `yaml:"trackWidthPx" json:"trackWidthPx"`                           // 路线图线路线条粗细（px），普通车与快速车共用
 	ExpressMinHeightPx        float64 `yaml:"expressMinHeightPx" json:"expressMinHeightPx"`               // 快速车路线竖线最小高度（px）
@@ -431,9 +429,6 @@ func ApplyFrontendDefaults(f *FrontendConfig) {
 	if f.MapStyle.TrainIconSize <= 0 {
 		f.MapStyle.TrainIconSize = 0.6
 	}
-	if f.MapStyle.TrainFocusZoom <= 0 {
-		f.MapStyle.TrainFocusZoom = 16
-	}
 	if f.RouteDiagram.ProjectionThresholdBlocks <= 0 {
 		f.RouteDiagram.ProjectionThresholdBlocks = 40
 	}
@@ -442,9 +437,6 @@ func ApplyFrontendDefaults(f *FrontendConfig) {
 	}
 	if f.RouteDiagram.MaxStationGapPx < f.RouteDiagram.MinStationGapPx {
 		f.RouteDiagram.MaxStationGapPx = max(60, f.RouteDiagram.MinStationGapPx)
-	}
-	if f.RouteDiagram.TrainClusterProgress <= 0 {
-		f.RouteDiagram.TrainClusterProgress = 0.035
 	}
 	if f.RouteDiagram.TrainIconScale <= 0 {
 		f.RouteDiagram.TrainIconScale = 1

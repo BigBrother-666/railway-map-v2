@@ -58,7 +58,6 @@ export const FRONTEND_GROUPS: GroupDef[] = [
       { path: 'mapStyle.stationEnTextSize', label: '车站别名字号', type: 'number', step: 1, min: 0 },
       { path: 'mapStyle.stationMergePixelDistance', label: '车站合并像素距离', type: 'number', step: 1, min: 0 },
       { path: 'mapStyle.trainIconSize', label: '列车图标大小', type: 'number', step: 0.05, min: 0 },
-      { path: 'mapStyle.trainFocusZoom', label: '聚焦列车时缩放级别', type: 'number', step: 0.5, min: 0 },
     ],
   },
   {
@@ -75,7 +74,6 @@ export const FRONTEND_GROUPS: GroupDef[] = [
       { path: 'routeDiagram.maxStationGapPx', label: '最大站距（px）', type: 'number', step: 1, min: 0 },
       { path: 'routeDiagram.trackWidthPx', label: '线条粗细（px）', type: 'number', step: 1, min: 0 },
       { path: 'routeDiagram.trainIconScale', label: '列车图标缩放', type: 'number', step: 0.1, min: 0 },
-      { path: 'routeDiagram.trainClusterProgress', label: '列车错开阈值', type: 'number', step: 0.005, min: 0 },
       { path: 'routeDiagram.expressMinHeightPx', label: '快速车竖线最小高度（px）', type: 'number', step: 10, min: 0 },
       {
         path: 'routeDiagram.expressGradientBlendRatio',

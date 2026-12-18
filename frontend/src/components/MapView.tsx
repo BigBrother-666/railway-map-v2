@@ -3,7 +3,6 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { MapController } from '../map/MapController';
 import { useStore } from '../store/useStore';
 import type { ResolvedTheme } from '../theme';
-import { getConfig } from '../config';
 
 /** 地图视图：把 MapController 与全局状态连起来。 */
 export function MapView({ theme, panelRef }: { theme: ResolvedTheme; panelRef: React.RefObject<HTMLDivElement> }) {
@@ -145,7 +144,7 @@ export function MapView({ theme, panelRef }: { theme: ResolvedTheme; panelRef: R
     if (sidebar !== 'train' || trainFocusMode !== 'center' || !selectedTrainId) return;
     const train = useStore.getState().trains.get(selectedTrainId);
     if (!train || train.world !== currentWorld) return;
-    ctrlRef.current.centerOnGame(train.head.x, train.head.z, getConfig().mapStyle.trainFocusZoom);
+    ctrlRef.current.centerOnGame(train.head.x, train.head.z);
   }, [selectedTrainId, trainFocusMode, trainFocusSeq, currentWorld, sidebar]);
 
   // 搜索选中车站：框选全部同名站台（放在世界切换 effect 之后，跨世界时先切世界再定位）。

@@ -22,13 +22,11 @@ const DEFAULT_CONFIG: FrontendConfig = {
     stationEnTextSize: 10,
     stationMergePixelDistance: 28,
     trainIconSize: 0.6,
-    trainFocusZoom: 6,
   },
   routeDiagram: {
     projectionThresholdBlocks: 25,
     minStationGapPx: 32,
     maxStationGapPx: 60,
-    trainClusterProgress: 0.035,
     trainIconScale: 0.8,
     trackWidthPx: 7,
     expressMinHeightPx: 240,

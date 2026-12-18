@@ -11,12 +11,6 @@ BiliCraftTicketSystem 的网页线路图项目。仓库包含 Go 后端、React 
 
 后端位于游戏插件和浏览器前端之间：插件通过 `/internal/plugin` 推送 `geojson`、铁路系统信息、线路信息、列车遥测、购票结果和网页登录绑定；前端通过 `/api/v1/*` 获取数据并通过 `/api/v1/realtime` 接收实时列车数据。
 
-## 后端模块
-
-- `cmd/server` 组装服务和路由。`internal/httpapi` 分开处理地图、登录、历史、购票和寻路请求，个人中心共用登录校验。
-- `internal/settings` 串行保存配置并发布只读快照。`internal/routing` 从同一快照读取寻路参数和默认票价，参数变化后隔离缓存和进行中的计算。
-- `internal/ride` 统一处理实时列车消失和离线补发后的乘车结算，向 `geo` 获取线路快照，通过 `store` 读写乘车数据。
-
 ## 本地开发
 
 后端：
@@ -141,8 +135,6 @@ docker compose config
 
 ### 前端回归
 
-在 `frontend/` 目录执行以下命令。浏览器测试读取最新的 `dist/`，使用模拟接口和 WebSocket，不会发送真实购票或管理请求。
-
 ```bash
 npm ci
 npm test
@@ -152,6 +144,3 @@ npm run test:browser
 npx playwright test --project=webkit
 ```
 
-地图与个人中心共用 Radix Themes 控件和 Lucide 图标。统计图通过 Recharts 在概览页按需加载。新增控件优先复用 `src/components/ui/`，领域状态在 `src/store/` 内分模块维护。
-
-个人中心的车站组和车站别名在手机上采用紧凑布局，左侧显示名称及成员站或别名，右侧提供编辑和删除操作。

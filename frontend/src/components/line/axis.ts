@@ -30,7 +30,6 @@ export interface TrainMarker {
   train: Train;
   progress: number;
   distance: number;
-  lane: number;
 }
 
 export function buildLineAxis(line: Line, fc: FeatureCollection, graph: RouteGraph): LineAxis | null {
@@ -256,7 +255,6 @@ export function locateTrainOnAxis(train: Train, lineId: string, axis: LineAxis, 
     train,
     progress: distanceToStationProgress(axis, projection.segment.start + projection.along),
     distance: projection.distance,
-    lane: 0,
   };
 }
 
@@ -334,29 +332,6 @@ export function projectPointToAxisSegment(point: Point2, segment: AxisSegment) {
   }
 
   return best;
-}
-
-export function assignTrainLanes(markers: TrainMarker[], clusterProgress: number): TrainMarker[] {
-  const sorted = [...markers].sort((a, b) => a.progress - b.progress);
-  const result: TrainMarker[] = [];
-  let cluster: TrainMarker[] = [];
-  const threshold = Math.max(0.005, clusterProgress);
-  const flush = () => {
-    const lanes = [0, -1, 1, -2, 2];
-    cluster.forEach((marker, index) => result.push({ ...marker, lane: lanes[index % lanes.length] }));
-    cluster = [];
-  };
-
-  for (const marker of sorted) {
-    if (cluster.length === 0 || Math.abs(marker.progress - cluster[cluster.length - 1].progress) <= threshold) {
-      cluster.push(marker);
-    } else {
-      flush();
-      cluster.push(marker);
-    }
-  }
-  flush();
-  return result;
 }
 
 function normalizeStationSequence(line: Line): string[] {

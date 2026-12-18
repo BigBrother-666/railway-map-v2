@@ -211,7 +211,6 @@ export interface FrontendConfig {
     stationEnTextSize: number;
     stationMergePixelDistance: number;
     trainIconSize: number;
-    trainFocusZoom: number;
   };
   routeDiagram: {
     /** 列车坐标投影到线路的最大允许距离（游戏方块）。 */
@@ -220,8 +219,6 @@ export interface FrontendConfig {
     minStationGapPx: number;
     /** 路线图相邻车站的最大间距（px）；按可视高度自适应的间距不超过该值。 */
     maxStationGapPx: number;
-    /** 列车显示进度差低于该值时错开显示。 */
-    trainClusterProgress: number;
     /** 线路路线图内列车图标缩放倍率。 */
     trainIconScale: number;
     /** 路线图线路线条粗细（px），普通车线路图与快速车路线竖线共用。 */

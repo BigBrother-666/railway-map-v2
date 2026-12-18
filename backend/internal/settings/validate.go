@@ -75,7 +75,7 @@ func ValidateFrontend(f config.FrontendConfig, tiles config.TilesConfig) FieldEr
 		"lineWidth": ms.LineWidth, "highlightWidth": ms.HighlightWidth, "stationRadius": ms.StationRadius,
 		"stationStrokeWidth": ms.StationStrokeWidth, "stationTextSize": ms.StationTextSize,
 		"stationEnTextSize": ms.StationEnTextSize, "stationMergePixelDistance": ms.StationMergePixelDistance,
-		"trainIconSize": ms.TrainIconSize, "trainFocusZoom": ms.TrainFocusZoom,
+		"trainIconSize": ms.TrainIconSize,
 	} {
 		v.nonNegative("mapStyle."+field, x)
 	}
@@ -84,8 +84,8 @@ func ValidateFrontend(f config.FrontendConfig, tiles config.TilesConfig) FieldEr
 	rd := f.RouteDiagram
 	for field, x := range map[string]float64{
 		"projectionThresholdBlocks": rd.ProjectionThresholdBlocks, "minStationGapPx": rd.MinStationGapPx,
-		"maxStationGapPx": rd.MaxStationGapPx, "trainClusterProgress": rd.TrainClusterProgress,
-		"trainIconScale": rd.TrainIconScale, "trackWidthPx": rd.TrackWidthPx, "expressMinHeightPx": rd.ExpressMinHeightPx,
+		"maxStationGapPx": rd.MaxStationGapPx,
+		"trainIconScale":  rd.TrainIconScale, "trackWidthPx": rd.TrackWidthPx, "expressMinHeightPx": rd.ExpressMinHeightPx,
 	} {
 		v.nonNegative("routeDiagram."+field, x)
 	}

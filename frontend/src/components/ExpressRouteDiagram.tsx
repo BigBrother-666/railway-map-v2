@@ -154,7 +154,7 @@ export function ExpressRouteDiagram({ train }: { train: Train }) {
           </svg>
           {progress != null && (
             <TrainIcon
-              marker={{ train, progress, distance: 0, lane: 0 }}
+              marker={{ train, progress, distance: 0 }}
               src={trainIcons.express}
               scale={trainIconScale}
               onClick={focusTrain}

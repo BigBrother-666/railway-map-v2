@@ -946,13 +946,12 @@ export class MapController {
 
   /**
    * 平滑移动镜头，把给定游戏坐标居中显示（用于点击实时列车卡片跳转到列车位置）。
-   * 未传 zoom 时保持当前缩放，仅平移；常驻 padding 已扣除侧边栏遮挡，目标落在可见区域中央。
+   * 保持当前缩放，仅平移；常驻 padding 已扣除侧边栏遮挡，目标落在可见区域中央。
    */
-  centerOnGame(x: number, z: number, zoom?: number) {
+  centerOnGame(x: number, z: number) {
     const center = gameToLngLat(x, z, this.world);
     this.map.easeTo({
       center,
-      zoom: zoom === undefined ? this.map.getZoom() : this.clampZoom(zoom),
       duration: TRAIN_FOCUS_ANIMATION_MS,
     });
   }
