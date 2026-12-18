@@ -520,7 +520,7 @@ function foldRadius(stationGap: number): number {
 /**
  * 底抽屉使用卡片内容宽度，扣除斜向站名留白。侧边栏测量线路图在不出现滚动条的前提下可占用的高度（px）：
  * 从图形顶部（按滚动容器未滚动时计算）到滚动容器可视区域底部，扣除卡片内图形下方的内容与容器底部内边距。
- * 结果只取决于图形上方内容与容器尺寸，与图形自身高度无关，不会形成测量循环。
+ * 按帧合并测量，避免提交布局后立即更新状态而形成同步更新循环。
  */
 export function useDiagramSpace(cardRef: RefObject<HTMLDivElement>, labelOverhang = LABEL_OVERHANG) {
   const [space, setSpace] = useState<{ horizontal: boolean; available: number | null }>({
@@ -528,6 +528,15 @@ export function useDiagramSpace(cardRef: RefObject<HTMLDivElement>, labelOverhan
   });
   const observed = useRef<{ el: Element | null; ro: ResizeObserver | null }>({ el: null, ro: null });
   const measureRef = useRef<() => void>(() => {});
+  const measurementFrame = useRef<number | null>(null);
+
+  function scheduleMeasurement() {
+    if (measurementFrame.current !== null) return;
+    measurementFrame.current = window.requestAnimationFrame(() => {
+      measurementFrame.current = null;
+      measureRef.current();
+    });
+  }
 
   measureRef.current = () => {
     const card = cardRef.current;
@@ -537,27 +546,36 @@ export function useDiagramSpace(cardRef: RefObject<HTMLDivElement>, labelOverhan
     if (!scroller) return;
     const style = getComputedStyle(card);
     const horizontal = style.getPropertyValue('--panel-edge').trim() === 'bottom';
-    const available = horizontal
-      ? card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - labelOverhang
-      : Math.floor(measureAvailable(card, diagram, scroller));
-    setSpace((prev) => prev.horizontal === horizontal && prev.available === available ? prev : { horizontal, available });
+    const measured = horizontal
+      ? card.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0) - labelOverhang
+      : measureAvailable(card, diagram, scroller);
+    const available = Number.isFinite(measured) ? measured : null;
+    setSpace((prev) => {
+      const sameSize = prev.available === available ||
+        (!horizontal && prev.available !== null && available !== null && Math.abs(prev.available - available) < 1);
+      return prev.horizontal === horizontal && sameSize ? prev : { horizontal, available };
+    });
 
     if (observed.current.el !== scroller) {
       observed.current.ro?.disconnect();
-      const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measureRef.current()) : null;
+      const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleMeasurement) : null;
       ro?.observe(scroller);
       if (scroller.parentElement) ro?.observe(scroller.parentElement);
       observed.current = { el: scroller, ro };
     }
   };
 
-  useLayoutEffect(() => measureRef.current());
+  useLayoutEffect(scheduleMeasurement);
 
   useLayoutEffect(() => {
-    const onResize = () => measureRef.current();
+    const onResize = scheduleMeasurement;
     window.addEventListener('resize', onResize);
     return () => {
       window.removeEventListener('resize', onResize);
+      if (measurementFrame.current !== null) {
+        window.cancelAnimationFrame(measurementFrame.current);
+        measurementFrame.current = null;
+      }
       observed.current.ro?.disconnect();
       observed.current = { el: null, ro: null };
     };
