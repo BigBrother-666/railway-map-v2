@@ -632,7 +632,7 @@ export class MapController {
         const hot = this.map.queryRenderedFeatures(e.point, { layers: ['heat-lines'] })[0];
         this.heatPopup?.remove();
         this.heatPopup = new maplibregl.Popup({closeOnClick: false})
-          .setLngLat(e.lngLat).setText(hot ? `区段合计：${hot.properties.count} 人次` : '无可映射记录').addTo(this.map);
+          .setLngLat(e.lngLat).setText(hot ? `区段合计：${hot.properties.count} 人次` : '无记录').addTo(this.map);
         return;
       }
       const lineId = e.features?.[0]?.properties?.lineId as string | undefined;

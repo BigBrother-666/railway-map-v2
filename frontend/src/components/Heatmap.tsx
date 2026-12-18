@@ -64,7 +64,6 @@ export function HeatLegend({data,error,retry,theme}: ReturnType<typeof useHeatma
               </div>;
             })}
           </div>
-          <div>灰线：无可映射记录</div>
         </> : <div>{data.rides ? '当前世界无可映射区段' : '此时段暂无已结算乘车记录'}</div>}
         <small>截至 {new Date(data.end).toLocaleString()}</small>
       </>}
