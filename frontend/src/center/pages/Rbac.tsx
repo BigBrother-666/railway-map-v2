@@ -240,6 +240,7 @@ function RoleModal({
   };
   return (
     <EditModalFrame
+      size="standard"
       title={role ? `编辑角色 · ${role.name}` : '新建角色'}
       onClose={onClose}
       onSubmit={submit}
@@ -315,7 +316,7 @@ function GrantModal({ roles, onClose, onSaved }: { roles: Role[]; onClose: () =>
     }
   };
   return (
-    <EditModalFrame title="授予角色" onClose={onClose} onSubmit={submit} busy={busy} error={err}>
+    <EditModalFrame title="授予角色" onClose={onClose} onSubmit={submit} busy={busy} error={err} size="standard">
       <div className="c-field">
         <span className="c-label">玩家</span>
         {player ? (

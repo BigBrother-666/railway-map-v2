@@ -158,7 +158,7 @@ export function LineEditor({
   };
 
   return (
-    <EditModalFrame title={`编辑线路 · ${line.id}`} onClose={onClose} onSubmit={submit} busy={busy} error={err} wide>
+    <EditModalFrame title={`编辑线路 · ${line.id}`} onClose={onClose} onSubmit={submit} busy={busy} error={err} size="wide">
       <fieldset className="c-fieldset">
         <legend>基础信息</legend>
         <div className="c-form-grid">

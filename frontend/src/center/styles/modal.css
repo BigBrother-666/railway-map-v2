@@ -41,6 +41,13 @@
 .c-modal-body {
   overscroll-behavior: contain;
 }
+.center .c-edit-modal {
+  max-height: min(760px, 84dvh);
+}
+.c-edit-modal .c-modal-body {
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
 .c-modal-head,
 .c-modal-foot {
   flex: none;
@@ -48,6 +55,9 @@
 
 /* 手机布局 */
 @media (max-width: 640px) {
+  .center .c-edit-modal {
+    max-height: calc(100dvh - 32px);
+  }
   .c-modal-foot {
     padding: 10px 12px;
   }

@@ -120,7 +120,7 @@ export function Modal({
   onClose,
   children,
   footer,
-  wide,
+  editSize,
   busy,
   onSubmit,
 }: {
@@ -128,7 +128,7 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
-  wide?: boolean;
+  editSize?: 'compact' | 'standard' | 'wide';
   busy?: boolean;
   onSubmit?: () => void;
 }) {
@@ -156,8 +156,8 @@ export function Modal({
       <Dialog.Content
         container={document.querySelector('.center')}
         aria-describedby={undefined}
-        className="c-modal"
-        maxWidth={wide ? '820px' : '520px'}
+        className={editSize ? 'c-modal c-edit-modal' : 'c-modal'}
+        maxWidth={editSize ? { compact: '380px', standard: '460px', wide: '700px' }[editSize] : '520px'}
         onOpenAutoFocus={(event) => {
           const field =
             event.currentTarget instanceof HTMLElement &&

@@ -9,7 +9,7 @@ export function EditModalFrame({
   busy,
   error,
   children,
-  wide,
+  size = 'compact',
 }: {
   title: string;
   onClose: () => void;
@@ -17,12 +17,12 @@ export function EditModalFrame({
   busy: boolean;
   error: CenterError | null;
   children: React.ReactNode;
-  wide?: boolean;
+  size?: React.ComponentProps<typeof Modal>['editSize'];
 }) {
   return (
     <Modal
       title={title}
-      wide={wide}
+      editSize={size}
       busy={busy}
       onClose={onClose}
       onSubmit={onSubmit}

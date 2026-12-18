@@ -184,6 +184,7 @@ function GroupModal({
 
   return (
     <EditModalFrame
+      size="standard"
       title={init.isNew ? '新建车站组' : `编辑车站组 · ${init.group}`}
       onClose={onClose}
       onSubmit={submit}

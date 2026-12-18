@@ -78,7 +78,7 @@ textarea.c-input {
 }
 .c-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0 14px;
 }
 /* 分节框用主题色边框和浅色底，与输入框的灰色边框区分开 */
