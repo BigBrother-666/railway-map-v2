@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { useStore } from '../store/useStore';
-import { heatStops, type ScaledHeatmap } from '../map/heatScale';
+import { visibleHeatmap } from '../map/heatScale';
+import type { Heatmap } from '../types';
 import type { ResolvedTheme } from '../theme';
 
 export function useHeatmap(enabled: boolean) {
   const world = useStore(s => s.currentWorld);
   const geo = useStore(s => s.geojson);
+  const hidden = useStore(s => s.hiddenLines);
   const init = useStore(s => s.init);
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<ScaledHeatmap | null>(null);
+  const [result, setResult] = useState<Heatmap | null>(null);
   const [error, setError] = useState('');
   const syncedVersion = useRef<string | null>(null);
   useEffect(() => {
@@ -31,7 +33,8 @@ export function useHeatmap(enabled: boolean) {
           throw new Error('路网版本已变化，请重试');
         }
         syncedVersion.current = null;
-        setResult({ ...response, stops: heatStops(response.segments) });
+        response.segments.sort((a, b) => a.count - b.count);
+        setResult(response);
         setError('');
         timer = window.setTimeout(load, 300000);
       } catch (e) {
@@ -44,7 +47,10 @@ export function useHeatmap(enabled: boolean) {
     void load();
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [enabled, world, geo, init, attempt]);
-  const data = enabled && result?.world === world && result.geoVersion === geo?.geoVersion ? result : null;
+  const data = useMemo(() => {
+    if (!enabled || !geo || result?.world !== world || result.geoVersion !== geo.geoVersion) return null;
+    return visibleHeatmap(result, geo, hidden);
+  }, [enabled, geo, result, world, hidden]);
   return {data, error, retry: () => { syncedVersion.current = null; setAttempt(n => n+1); }};
 }
 
@@ -52,8 +58,8 @@ export function HeatLegend({data,error,retry,theme}: ReturnType<typeof useHeatma
   return <aside className="heat-legend" aria-label="客流热力图例" aria-live="polite">
     {error ? <>{error} <button onClick={retry}>重试</button></> : !data ? '正在加载客流…' :
       <>
-        <strong>{data.days ? `近 ${data.days} 天` : '全部历史'} · 区段经过人次</strong>
         {data.stops.length > 0 ? <>
+        
           <div className="heat-scale">
             {data.stops.map((stop, i) => {
               const next = data.stops[i + 1];
@@ -64,7 +70,8 @@ export function HeatLegend({data,error,retry,theme}: ReturnType<typeof useHeatma
               </div>;
             })}
           </div>
-        </> : <div>{data.rides ? '当前世界无可映射区段' : '此时段暂无已结算乘车记录'}</div>}
+        </> : <div>{data.max > 0 ? '当前显示的线路无客流记录' :
+          data.rides ? '当前世界无可映射区段' : '此时段暂无已结算乘车记录'}</div>}
         <small>截至 {new Date(data.end).toLocaleString()}</small>
       </>}
   </aside>;

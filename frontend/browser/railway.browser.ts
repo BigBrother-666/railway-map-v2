@@ -114,6 +114,9 @@ async function capture(page: Page, name: string) {
 test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({ page }) => {
   const { errors } = await setup(page);
   const requests: string[] = [];
+  await page.route('**/api/v1/lines', route => route.fulfill({ json: ['L', 'H'].map(id => ({
+    id, name: id === 'H' ? '热门线' : '一号线', color: '#1c85ed', systemId: 'S', stations: names,
+  })) }));
   await page.route('**/api/v1/geojson', async route => {
     // Use the same ordered public features as the heat response below.
     await route.fulfill({ headers: { 'X-Geo-Version': 'snapshot' }, json: {
@@ -122,7 +125,7 @@ test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({
         ...legs.map((leg, i) => ({
           type: 'Feature',
           geometry: { type: 'LineString', coordinates: [features[i].geometry.coordinates, features[i+1].geometry.coordinates] },
-          properties: { id: String(i), lineId: 'L', from: leg.nodeIds[0], to: leg.nodeIds[1], world: 'world1', layer: 0 },
+          properties: { id: String(i), lineId: i === 2 ? 'H' : 'L', from: leg.nodeIds[0], to: leg.nodeIds[1], world: 'world1', layer: 0 },
         })),
         { ...features[0], properties: { ...features[0].properties, world: 'world2' } },
       ],
@@ -143,9 +146,22 @@ test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({
   expect(requests).toHaveLength(0);
   await toggle.click();
   await page.getByRole('button', {name: '重试'}).click();
-  await expect(page.getByText('全部历史 · 区段经过人次')).toBeVisible();
+  await expect(page.getByLabel('客流热力图例')).toContainText('全部历史');
   const ticks = page.locator('.heat-tick span');
   await expect(ticks).toHaveText(['5', '20', '113 人次']);
+  // The fixture's middle segment crosses the map center; the next one lies southeast.
+  const canvas = page.locator('.maplibregl-canvas');
+  const box = (await canvas.boundingBox())!;
+  const center = { x: box.width / 2, y: box.height / 2 };
+  const popup = page.locator('.maplibregl-popup');
+  await expect(async () => {
+    await canvas.click({ position: center });
+    await expect(popup).toContainText('区段合计：20 人次', { timeout: 500 });
+  }).toPass({ timeout: 8000 });
+  await canvas.click({ position: { x: center.x + 320, y: center.y + 160 } });
+  await expect(popup).toContainText('区段合计：113 人次');
+  await canvas.click({ position: { x: center.x, y: center.y - 100 } });
+  await expect(popup).toHaveCount(0);
   const ramp = page.locator('.heat-ramp').first();
   const initialRamp = await ramp.evaluate(el => getComputedStyle(el).backgroundImage);
   // Auto may resolve to light already; explicitly switch through light to dark.
@@ -156,11 +172,17 @@ test('顶栏切换客流热力、按世界刷新并恢复普通地图', async ({
   await page.locator('.theme-toggle').click();
   await expect(ramp).toHaveCSS('background-image', initialRamp);
   await page.locator('.sidebar-right-toggle').click();
+  await page.locator('.group-toggle').click();
+  await page.getByLabel('热门线', {exact:true}).uncheck();
+  await expect(ticks).toHaveText(['5', '20 人次']);
+  await page.getByLabel('一号线', {exact:true}).uncheck();
+  await expect(page.getByText('当前显示的线路无客流记录')).toBeVisible();
+  await expect(ticks).toHaveCount(0);
   await page.locator('.sidebar-right').getByRole('switch').click();
   await expect(ticks).toHaveText(['5', '20', '113 人次']);
   await page.getByLabel('世界', {exact:true}).selectOption('world2');
   await expect(page.getByText('当前世界无可映射区段')).toBeVisible();
-  await expect(page.getByText('近 7 天 · 区段经过人次')).toBeVisible();
+  await expect(page.getByLabel('客流热力图例')).toContainText('近 7 天');
   await toggle.click();
   await expect(page.getByLabel('客流热力图例')).toHaveCount(0);
   expect(requests).toEqual(['world1', 'world1', 'world2']);

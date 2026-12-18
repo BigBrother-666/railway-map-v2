@@ -1,6 +1,8 @@
 import type { ExpressionSpecification } from 'maplibre-gl';
 import type { ResolvedTheme } from '../theme';
-import type { Heatmap } from '../types';
+import type { FeatureCollection, Heatmap, LineStringProps } from '../types';
+import { CONTACT_SYSTEM_ID } from '../config';
+import { computeVisibleContactEdges } from './visibility';
 
 // Nearest-rank percentiles over physical segments, not over rendered features.
 const anchors = [
@@ -13,10 +15,30 @@ const anchors = [
 ] as const;
 
 export type HeatStop = { count: number; light: string; dark: string; width: number };
-export type ScaledHeatmap = Heatmap & { stops: HeatStop[] };
+export type ScaledHeatmap = Heatmap & { stops: HeatStop[]; visibleFeatures: number[] };
 
-export function heatStops(segments: Heatmap['segments']): HeatStop[] {
-  const counts = segments.map(s => s.count).filter(n => n > 0).sort((a, b) => a - b);
+/** Resolve the same visible representative for both the map filter and the scale.
+ * The response segments are sorted once on receipt; filtering preserves their count order. */
+export function visibleHeatmap(heat: Heatmap, geo: FeatureCollection, hidden: Set<string>): ScaledHeatmap {
+  const contacts = computeVisibleContactEdges(geo, heat.world, hidden);
+  const counts: number[] = [];
+  const visibleFeatures: number[] = [];
+  for (const segment of heat.segments) {
+    for (const index of segment.features) {
+      const feature = geo.features[index];
+      if (feature?.geometry?.type !== 'LineString') continue;
+      const p = feature.properties as LineStringProps;
+      if (p.world !== heat.world || (p.lineId === CONTACT_SYSTEM_ID ? !contacts.has(p.id) : hidden.has(p.lineId))) continue;
+      visibleFeatures.push(index);
+      counts.push(segment.count);
+      break;
+    }
+  }
+  return { ...heat, visibleFeatures, stops: heatStops(counts) };
+}
+
+/** Positive visible counts, in ascending order. */
+export function heatStops(counts: readonly number[]): HeatStop[] {
   if (!counts.length) return [];
   const maximum = counts[counts.length - 1];
   // Uniform data has no relative hot spot; show one middle red at base width.

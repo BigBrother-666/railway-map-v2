@@ -211,7 +211,6 @@ export class MapController {
     this.hidden = hidden;
     if (!this.map.getLayer('lines-layer')) return;
     this.applyLineFilters();
-    this.updateHeatSource();
 
     // 车站显隐与同名近距合并都通过重建 stations source 完成。
     this.updateStationSource();
@@ -631,7 +630,7 @@ export class MapController {
       if (this.activeHeat()) {
         const hot = this.map.queryRenderedFeatures(e.point, { layers: ['heat-lines'] })[0];
         this.heatPopup?.remove();
-        this.heatPopup = new maplibregl.Popup({closeOnClick: false})
+        this.heatPopup = new maplibregl.Popup()
           .setLngLat(e.lngLat).setText(hot ? `区段合计：${hot.properties.count} 人次` : '无记录').addTo(this.map);
         return;
       }
@@ -665,13 +664,24 @@ export class MapController {
     this.updateStationSource();
     this.setHiddenLines(this.hidden);
     this.renderHistoryGeometry();
+    this.updateHeatSource();
+    this.applyHeatFilter();
     this.applyHeatStyle();
   }
 
   setHeatmap(heat: ScaledHeatmap | null) {
+    const previousSegments = this.activeHeat()?.segments;
     this.heat = heat;
-    this.updateHeatSource();
+    this.heatPopup?.remove();
+    if (previousSegments !== this.activeHeat()?.segments) this.updateHeatSource();
+    this.applyHeatFilter();
     this.applyHeatStyle();
+  }
+
+  private applyHeatFilter() {
+    if (!this.map.getLayer('heat-lines')) return;
+    const visible = this.activeHeat()?.visibleFeatures ?? [];
+    this.map.setFilter('heat-lines', ['in', 'featureIndex', ...visible]);
   }
 
   private activeHeat() {
@@ -700,16 +710,14 @@ export class MapController {
     const features: FeatureCollection['features'] = [];
     const heat = this.activeHeat();
     if (heat && heat.max > 0) {
-      const contacts = computeVisibleContactEdges(this.fc, this.world, this.hidden);
       for (const segment of heat.segments) {
         for (const index of segment.features) {
           const feature = this.fc.features[index];
           if (feature?.geometry.type !== 'LineString') continue;
           const props = feature.properties as LineStringProps;
-          if (props.world !== this.world || (props.lineId === CONTACT_SYSTEM_ID ? !contacts.has(props.id) : this.hidden.has(props.lineId))) continue;
-          const properties = { ...props, layer: props.layer ?? 0, count: segment.count };
+          if (props.world !== this.world) continue;
+          const properties = { ...props, layer: props.layer ?? 0, count: segment.count, featureIndex: index };
           features.push({ ...feature, properties });
-          break;
         }
       }
     }
