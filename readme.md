@@ -6,10 +6,8 @@ BiliCraftTicketSystem 的网页线路图项目。仓库包含 Go 后端、React 
 
 - `backend/`：Go HTTP/WebSocket 服务，缓存插件同步的地图数据，广播实时列车，处理登录、购票和乘车历史。
 - `frontend/`：React 18 + TypeScript + Vite 前端，负责 MapLibre 地图渲染、本地寻路（直达 + 联程票，语义与插件 `GeoRouteEngine` 对齐）、在线购票、实时列车和历史记录展示。
-- `docs/`：设计与任务说明。
+- [API 文档](docs/API.md)包含接口认证要求、参数、响应和 WebSocket 协议。
 - `docker-compose.yml`：前后端容器化部署入口。
-
-后端位于游戏插件和浏览器前端之间：插件通过 `/internal/plugin` 推送 `geojson`、铁路系统信息、线路信息、列车遥测、购票结果和网页登录绑定；前端通过 `/api/v1/*` 获取数据并通过 `/api/v1/realtime` 接收实时列车数据。
 
 ## 本地开发
 
@@ -37,26 +35,6 @@ npm install
 npm run dev
 ```
 
-## 主要接口
-
-- `GET /health`：存活探针。
-- `GET /api/v1/config`：前端运行时配置。
-- `GET /api/v1/meta`：地图版本、插件在线状态、服务器时间。
-- `GET /api/v1/geojson`、`/lines`、`/systems`：地图、线路、铁路系统公开数据。
-- `GET /api/v1/trains`：当前列车快照。
-- `GET /api/v1/tiles/{source}/{world}/{z}/{x}/{y}`：外部地图（dynmap 等）瓦片代理。
-- `GET /api/v1/auth/login`、`/auth/callback`、`/auth/me`、`POST /auth/logout`：网页登录。
-- `POST /api/v1/auth/test-login`：测试登录。
-- `POST /api/v1/route/query`：路线/车票查询。
-- `POST /api/v1/purchase`：在线购票（单段直达一次调用；联程票由前端对每段各调用一次）。
-- `GET /api/v1/me/history?page=1&pageSize=10`：当前登录玩家的乘车历史。
-- `GET /api/v1/realtime`：前端实时列车 WebSocket。
-- `GET /api/v1/me/profile`、`/me/overview`：个人中心身份、权限、侧栏系统列表与统计（需登录）。
-- `GET|PUT|DELETE /api/v1/me/systems/{id}`、`PUT|DELETE /me/systems/{id}/logo/{web|mc}`、`GET /me/systems/{id}/lines`、`PUT|DELETE /me/lines/{lineId}`：铁路系统与线路管理。
-- `GET /api/v1/me/station-aliases`、`PUT|DELETE /me/station-aliases/{station}`；`GET /me/station-groups`、`PUT|DELETE /me/station-groups/{group}`：车站别名 / 车站组。
-- `/api/v1/admin/rbac`、`/admin/settings`、`/admin/audit`：权限管理、服务器配置、操作日志；`GET /admin/settings/tiles/status` 查看外部地图来源的世界发现情况。
-- `GET /internal/plugin`：插件内部 WebSocket，需要 Bearer token 认证。
-
 ## 仅展示线路
 
 线路可以标记为「仅展示」（插件 `railway_routes.yml` 的 `display-only: true`，默认否），在个人中心线路编辑页或游戏内 `/ticketconfig editRoute` 向导的最后一步设置：
@@ -74,7 +52,7 @@ npm run dev
 
 ## 降级行为
 
-插件断连时，REST 继续使用数据库里的最近快照提供 `geojson`、线路和铁路系统数据；路线/车票查询基于该快照仍可用。实时列车与购票不可用。
+插件断连时，地图、线路和铁路系统继续使用数据库中的最近快照，路线查询仍可用。实时列车与购票不可用。
 
 ## Docker Compose 部署
 
@@ -100,7 +78,7 @@ MS_CLIENT_SECRET=
 docker compose up --build -d
 ```
 
-Compose 默认会启动 `mysql:8.4`、后端和前端。MySQL 数据保存在 `mysql-data` volume 中；后端的日志和 SQLite 数据文件保存在 `backend-data` volume 中。前端访问 `http://localhost:5173`，后端暴露 `localhost:8080`，插件连接地址为 `ws://<部署机器>:8080/internal/plugin`。
+Compose 默认启动 `mysql:8.4`、后端和前端。MySQL 数据保存在 `mysql-data` 卷中，后端日志和 SQLite 数据保存在 `backend-data` 卷中。网页访问 `http://localhost:5173`，后端监听 `localhost:8080`。插件连接方式见 [API 文档](docs/API.md#get-internalplugin)。
 
 ## 数据库维护（生产）
 

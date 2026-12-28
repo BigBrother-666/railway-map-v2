@@ -1,6 +1,5 @@
 /.idea
 /.env
-/docs
 /frontend/node_modules
 /frontend/dist
 /frontend/*.local
