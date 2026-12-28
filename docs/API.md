@@ -29,25 +29,44 @@ JSON 请求使用 `Content-Type: application/json`，路径中的站名等文本
   "currencyName": "帕元",
   "themeColor": "#ffd400",
   "mapStyle": {
-    "lineWidth": 3, "highlightWidth": 7, "dimOpacity": 0.2, "lineOpacity": 0.9,
-    "stationRadius": 6, "stationStrokeWidth": 2, "stationTextSize": 12,
-    "stationEnTextSize": 10, "stationMergePixelDistance": 28, "trainIconSize": 0.6
+    "lineWidth": 3,
+    "highlightWidth": 7,
+    "dimOpacity": 0.2,
+    "lineOpacity": 0.9,
+    "stationRadius": 6,
+    "stationStrokeWidth": 2,
+    "stationTextSize": 12,
+    "stationEnTextSize": 10,
+    "stationMergePixelDistance": 28,
+    "trainIconSize": 0.6
   },
   "routeDiagram": {
-    "projectionThresholdBlocks": 25, "minStationGapPx": 32, "maxStationGapPx": 60,
-    "trainIconScale": 0.8, "trackWidthPx": 7, "expressMinHeightPx": 240,
+    "projectionThresholdBlocks": 25,
+    "minStationGapPx": 32,
+    "maxStationGapPx": 60,
+    "trainIconScale": 0.8,
+    "trackWidthPx": 7,
+    "expressMinHeightPx": 240,
     "expressGradientBlendRatio": 0.06
   },
-  "trainIcons": {"express": "/icons/express.png", "normal": "/icons/normal.png"},
+  "trainIcons": {
+    "express": "/icons/express.png",
+    "normal": "/icons/normal.png"
+  },
   "defaultSystemLogo": "/icons/system.png",
   "defaultPricePerKm": 0.2,
   "routeSearchTimeoutMs": 10000,
-  "worldTiles": {"world1": {"zoom": 14}},
+  "worldTiles": {
+    "world1": {
+      "zoom": 14
+    }
+  },
   "testAuthEnabled": false
 }
 ```
 
-`mapStyle` 中的线宽、点大小、字大小和距离为像素，透明度为比率，列车图标大小为缩放比。底图条目可含 `tileUrl`（支持 `{z}/{x}/{y}`）、`tileSize`、`zoom`、`opacity`、`minZoom`、`maxZoom`、`minNativeZoom`、`maxNativeZoom`、`scheme`（`xyz` 或 `tms`）、`mapScale`、`mapOffset`、`center`。偏移与中心为游戏坐标 `[x,z]`。
+`mapStyle` 中的线宽、点大小、字大小和距离为像素，透明度为比率，列车图标大小为缩放比。底图条目可含 `tileUrl`（支持 `{z}/{x}/{y}`）、`tileSize`、`zoom`、`opacity`、`minZoom`、`maxZoom`、`minNativeZoom`、`maxNativeZoom`、`scheme`（`xyz`
+或 `tms`）、`mapScale`、`mapOffset`、`center`。偏移与中心为游戏坐标 `[x,z]`。
 
 ### `GET /api/v1/meta`
 
@@ -69,12 +88,48 @@ JSON 请求使用 `Content-Type: application/json`，路径中的站名等文本
   "type": "FeatureCollection",
   "features": [
     {
-      "type": "Feature", "geometry": {"type": "Point", "coordinates": [100, 240]},
-      "properties": {"id": "a", "type": "station", "world": "world1", "name": "中央站", "lineIds": ["L1"]}
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          100,
+          240
+        ]
+      },
+      "properties": {
+        "id": "a",
+        "type": "station",
+        "world": "world1",
+        "name": "中央站",
+        "lineIds": [
+          "L1"
+        ]
+      }
     },
     {
-      "type": "Feature", "geometry": {"type": "LineString", "coordinates": [[100, 240], [200, 240]]},
-      "properties": {"id": "a-b", "from": "a", "to": "b", "lineId": "L1", "world": "world1", "color": "#2980B9", "length": 100}
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            100,
+            240
+          ],
+          [
+            200,
+            240
+          ]
+        ]
+      },
+      "properties": {
+        "id": "a-b",
+        "from": "a",
+        "to": "b",
+        "lineId": "L1",
+        "world": "world1",
+        "color": "#2980B9",
+        "length": 100
+      }
     }
   ]
 }
@@ -85,7 +140,8 @@ JSON 请求使用 `Content-Type: application/json`，路径中的站名等文本
 获取公开线路快照。
 
 - 请求无参数。示例 `GET /api/v1/lines`。
-- 返回线路对象数组。对象包含 ID、名称、颜色、所属系统、有序站名、环线标记，可带折返站和仅展示标记。尚无快照时返回 `[]`。示例 `[{"id":"L1","name":"一号线","color":"#2980B9","systemId":"metro","stations":["中央站","东站"],"ring":false,"reverseStations":[],"displayOnly":false}]`。
+- 返回线路对象数组。对象包含 ID、名称、颜色、所属系统、有序站名、环线标记，可带折返站和仅展示标记。尚无快照时返回 `[]`
+  。示例 `[{"id":"L1","name":"一号线","color":"#2980B9","systemId":"metro","stations":["中央站","东站"],"ring":false,"reverseStations":[],"displayOnly":false}]`。
 
 ### `GET /api/v1/systems`
 
@@ -106,16 +162,32 @@ JSON 请求使用 `Content-Type: application/json`，路径中的站名等文本
 获取当前列车快照。
 
 - 请求无参数。示例 `GET /api/v1/trains`。
-- 返回列车对象数组，空快照为 `[]`。列车字段包含 `trainId`、`world`、车头游戏坐标与角度 `head`、`speedKph`、`cartCount`、`passengers` 和 `express`。列车名、运行秒数、线路、目的地、路径节点及逐段线路为扩展字段。
-- `passengers` 是 `{uuid,name}` 对象数组。空车为 `[]`。升级期间旧插件只提供姓名，后端输出空字符串 UUID，页面使用占位头像。
+- 返回列车对象数组，空快照为 `[]`。对象结构与 [实时 WebSocket 的列车对象](#实时列车对象)相同。下面是普通车示例。
 
 ```json
 [
   {
-    "trainId": "t1", "world": "world1", "head": {"x":100,"y":64,"z":240,"yaw":90},
-    "speedKph": 45, "secondsLived": 20.5, "trainName": "local-1", "cartCount": 3,
-    "passengers": [{"uuid":"12345678-1234-4321-abcd-123456789abc","name":"Steve"}],
-    "express": false, "lineId": "L1", "lineName": "一号线"
+    "trainId": "t1",
+    "world": "world1",
+    "head": {
+      "x": 100,
+      "y": 64,
+      "z": 240,
+      "yaw": 90
+    },
+    "speedKph": 45,
+    "secondsLived": 20.5,
+    "trainName": "local-1",
+    "cartCount": 3,
+    "passengers": [
+      {
+        "uuid": "12345678-1234-4321-abcd-123456789abc",
+        "name": "Steve"
+      }
+    ],
+    "express": false,
+    "lineId": "L1",
+    "lineName": "一号线"
   }
 ]
 ```
@@ -154,23 +226,131 @@ Cache-Control: public, max-age=300
 
 升级为网页实时列车 WebSocket。连接后接收快照、更新、移除和心跳。
 
-- 无业务参数，使用标准 WebSocket Upgrade 请求头。示例 `new WebSocket("wss://railway.example/api/v1/realtime")`。浏览器只需接收业务帧。
-- 成功握手返回 HTTP 101。JSON 帧包含 `type` 和 `ts`。首帧 `snapshot` 与后续 `update` 的 `data` 为与列车快照接口相同的数组。 `remove.data` 为被移除的列车 ID 数组，`ping` 无 `data`，服务端每 30 秒发送一次。
+- 无业务参数，使用标准 WebSocket Upgrade 请求头。示例 `new WebSocket("wss://railway.example/api/v1/realtime")`。
+- 成功握手返回 HTTP 101。服务端发送 JSON 文本帧，每帧包含字符串 `type` 和整数 `ts`。`ts` 是服务端生成该帧的 Unix 毫秒时间戳。
+
+| `type` | `data` | 发送时机与处理方式 |
+| --- | --- | --- |
+| `snapshot` | 列车对象数组，可以为 `[]` | 连接建立时发送当前缓存中的全部列车。 |
+| `update` | 非空列车对象数组 | 后端收到插件的有效列车遥测后广播。按 `trainId` 新增或替换整条列车记录，本次更新未出现的列车继续保留。 |
+| `remove` | 非空列车 ID 字符串数组 | 插件通知移除或后端清理超时列车时广播。按 ID 删除列车记录。 |
+| `ping` | 省略 | 服务端每 30 秒发送应用层心跳。客户端可以忽略，无需发送 JSON `pong`。 |
+
+#### 实时列车对象
+
+`snapshot.data`、`update.data` 和 `GET /api/v1/trains` 使用相同的列车对象结构。插件通过 `realtime.trains` 的 `data.trains` 上报这些对象，后端保留插件附加的字段，并统一 `passengers` 的格式。
+
+| 字段 | 类型 | 含义及出现条件 |
+| --- | --- | --- |
+| `trainId` | 字符串 | 列车 ID，用于更新和移除。 |
+| `world` | 字符串 | 游戏世界名称。 |
+| `head` | 对象 | `x`、`y`、`z` 为车头游戏坐标，`yaw` 为朝向角度，四项均为数值。 |
+| `speedKph` | 数值 | 当前速度，单位为千米每小时。 |
+| `cartCount` | 整数 | 编组中的矿车数量。 |
+| `passengers` | 对象数组 | 每项包含字符串 `uuid` 和 `name`。空车为 `[]`。后端将旧插件的姓名字符串转换为 `{"uuid":"","name":"Steve"}` 形式，列表缺失或为 `null` 时输出 `[]`。 |
+| `express` | 布尔值 | `true` 表示快速车，`false` 表示普通车。 |
+| `secondsLived` | 数值 | 列车运行时长，单位为秒，可含小数。当前插件随每列车上报。 |
+| `trainName` | 字符串 | TrainCarts 中的列车名称。当前插件随每列车上报。 |
+| `lineId` | 字符串 | 列车所属线路的 ID，插件取得非空 ID 时提供。 |
+| `lineName` | 字符串 | 线路名称，插件找到对应的线路配置时提供。 |
+| `destination` | 字符串 | 终点站名，快速车有路径信息时提供。 |
+| `routeNodeIds` | 字符串数组 | 快速车有路径信息时提供，按行驶顺序排列。 |
+| `routeLineIds` | 字符串数组 | 快速车有逐段线路信息时提供。第 `i` 项是从 `routeNodeIds[i]` 到 `routeNodeIds[i + 1]` 的线路 ID。 |
+
+#### WebSocket 消息示例
+
+普通车和快速车均使用 `snapshot` 和 `update`，同一个 `data` 数组可以同时包含两种车。客户端按每个列车对象的 `express` 字段区分车种。
+
+##### 空快照
 
 ```json
-{"type":"snapshot","ts":1760000000000,"data":[]}
+{
+  "type": "snapshot",
+  "ts": 1760000000000,
+  "data": []
+}
 ```
 
-```json
-{"type":"update","ts":1760000000250,"data":[{"trainId":"train1","world":"world1","head":{"x":100,"y":64,"z":240,"yaw":90},"speedKph":45,"cartCount":3,"express":false,"passengers":[{"uuid":"12345678-1234-4321-abcd-123456789abc","name":"Steve"}]}]}
-```
+##### 普通车&快速车更新
 
 ```json
-{"type":"remove","ts":1760000030000,"data":["train1","train2"]}
+{
+  "type": "update",
+  "ts": 1760000000250,
+  "data": [
+    {
+      "trainId": "train2",
+      "world": "world1",
+      "head": {
+        "x": 120,
+        "y": 64,
+        "z": 240,
+        "yaw": 90
+      },
+      "speedKph": 40,
+      "secondsLived": 15.5,
+      "trainName": "T1",
+      "cartCount": 3,
+      "express": false,
+      "passengers": [
+        {
+          "uuid": "abcdefab-1234-4321-abcd-123456789abc",
+          "name": "Alex"
+        }
+      ],
+      "lineId": "L1",   # 发车的bcspawn的归属线路id，转线会改变该值
+      "lineName": "一号线"
+    },
+    {
+      "trainId": "train2",
+      "world": "world1",
+      "head": {
+        "x": 100,
+        "y": 64,
+        "z": 240,
+        "yaw": 90
+      },
+      "speedKph": 45,
+      "secondsLived": 20.5,
+      "trainName": "T2",
+      "cartCount": 3,
+      "express": true,
+      "passengers": [
+        {
+          "uuid": "12345678-1234-4321-abcd-123456789abc",
+          "name": "Steve"
+        }
+      ],
+      "lineId": "L1",    # 发车的bcspawn的归属线路id，不变
+      "lineName": "一号线",
+      "destination": "终点站",
+      "routeNodeIds": ["a", "b", "c"],   # 列车经过的所有节点（bcswitcher、platform节点）
+      "routeLineIds": ["L1", "L2"]    # 与 routeNodeIds 相邻对一一对应的线路id
+    }
+  ]
+}
 ```
 
+##### 列车移除
+
 ```json
-{"type":"ping","ts":1760000030000}
+{
+  "type": "remove",
+  "ts": 1760000030000,
+  "data": [
+    "train1",
+    "train2"
+  ]
+}
+```
+
+##### 应用层心跳
+
+```json
+{
+  "type": "ping",
+  "ts": 1760000030000
+}
 ```
 
 ### `GET /api/v1/auth/login`
@@ -231,17 +411,53 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 计算快速车直达或一次换乘的联程票方案。按玩家限频，同一玩家的新请求可替代旧请求。
 
 - JSON 参数 `startStation` 和 `endStation` 为必填站名。示例 `POST /api/v1/route/query`，请求体 `{"startStation":"中央站","endStation":"东站"}`。
-- 返回候选路径数组。每项包含站名、节点和逐段线路、总距离、按线路分段及预计票价。可选 `stationSteps` 携带各站的出发线路，`departDirectionSequence` 为出发方向序列，`fareDetails` 按系统提供距离、单价和金额。联程票项的 `kind` 为 `through`，`journey` 包含有序直达段 `legs`、`transferStations`、`totalDistance`、`totalFare` 及可选 `fareDetails`。
+- 返回候选路径数组。每项包含站名、节点和逐段线路、总距离、按线路分段及预计票价。可选 `stationSteps` 携带各站的出发线路，`departDirectionSequence` 为出发方向序列，`fareDetails` 按系统提供距离、单价和金额。联程票项的 `kind` 为 `through`，`journey`
+  包含有序直达段 `legs`、`transferStations`、`totalDistance`、`totalFare` 及可选 `fareDetails`。
 - 旧请求被替代时返回 409 `superseded`，限频返回 429，无地图快照返回 503，路线计算超时返回 504。
 
 ```json
 [
   {
-    "stations":["中央站","东站"], "stationSteps":[{"stationName":"中央站","departLineId":"L1"},{"stationName":"东站"}],
-    "nodeIds":["a","b"], "lineIdSequence":["L1"], "distance":2,
-    "segments":[{"lineId":"L1","distance":2,"systemId":"metro"}],
-    "fareDetails":[{"systemId":"metro","systemName":"市域铁路","distance":2,"price":0.4,"rate":0.2}],
-    "estimatedFare":0.4,"kind":"direct","expressRoute":true
+    "stations": [
+      "中央站",
+      "东站"
+    ],
+    "stationSteps": [
+      {
+        "stationName": "中央站",
+        "departLineId": "L1"
+      },
+      {
+        "stationName": "东站"
+      }
+    ],
+    "nodeIds": [
+      "a",
+      "b"
+    ],
+    "lineIdSequence": [
+      "L1"
+    ],
+    "distance": 2,
+    "segments": [
+      {
+        "lineId": "L1",
+        "distance": 2,
+        "systemId": "metro"
+      }
+    ],
+    "fareDetails": [
+      {
+        "systemId": "metro",
+        "systemName": "市域铁路",
+        "distance": 2,
+        "price": 0.4,
+        "rate": 0.2
+      }
+    ],
+    "estimatedFare": 0.4,
+    "kind": "direct",
+    "expressRoute": true
   }
 ]
 ```
@@ -255,7 +471,13 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 - 返回 `success`、`price`、`balanceAfter`，可带 `requestId`、`ticketName` 或失败原因 `reason`。出票失败可随 HTTP 200 返回，例如 `{"success":false,"reason":"rate-limited","price":0,"balanceAfter":0}`。节点不足返回 400，插件离线返回 503。
 
 ```json
-{"requestId":"req-1","success":true,"ticketName":"中央站 → 东站","price":0.4,"balanceAfter":19.6}
+{
+  "requestId": "req-1",
+  "success": true,
+  "ticketName": "中央站 → 东站",
+  "price": 0.4,
+  "balanceAfter": 19.6
+}
 ```
 
 ### `GET /api/v1/me/history`
@@ -267,8 +489,34 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 
 ```json
 {
-  "items":[{"id":1,"trainId":"t1","trainType":"express","express":true,"startedAt":1760000000000,"endedAt":1760000100000,"distance":2,"startStation":"中央站","endStation":"东站","paidFare":0.4,"nodeIds":["a","b"],"lineIds":["L1"],"segmentLineIds":["L1"]}],
-  "page":1,"pageSize":10,"total":1,"totalPages":1
+  "items": [
+    {
+      "id": 1,
+      "trainId": "t1",
+      "trainType": "express",
+      "express": true,
+      "startedAt": 1760000000000,
+      "endedAt": 1760000100000,
+      "distance": 2,
+      "startStation": "中央站",
+      "endStation": "东站",
+      "paidFare": 0.4,
+      "nodeIds": [
+        "a",
+        "b"
+      ],
+      "lineIds": [
+        "L1"
+      ],
+      "segmentLineIds": [
+        "L1"
+      ]
+    }
+  ],
+  "page": 1,
+  "pageSize": 10,
+  "total": 1,
+  "totalPages": 1
 }
 ```
 
@@ -280,7 +528,24 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 - 返回 `player`、权限键数组 `permissions`、系统摘要数组 `systems`、插件在线布尔值 `pluginOnline`。系统摘要含 ID、名称、是否创建者或成员，可带 `logoUrl`。拥有 `system.manage_all` 时也包含其他系统。
 
 ```json
-{"player":{"uuid":"12345678-1234-4321-abcd-123456789abc","name":"Steve"},"permissions":["station.alias"],"systems":[{"id":"metro","name":"市域铁路","isCreator":true,"isMember":true}],"pluginOnline":true}
+{
+  "player": {
+    "uuid": "12345678-1234-4321-abcd-123456789abc",
+    "name": "Steve"
+  },
+  "permissions": [
+    "station.alias"
+  ],
+  "systems": [
+    {
+      "id": "metro",
+      "name": "市域铁路",
+      "isCreator": true,
+      "isMember": true
+    }
+  ],
+  "pluginOnline": true
+}
 ```
 
 ### `GET /api/v1/me/overview`
@@ -292,15 +557,68 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 
 ```json
 {
-  "player":{"uuid":"12345678-1234-4321-abcd-123456789abc","name":"Steve"},
-  "stats":{
-    "rideCount":1,"totalKm":2,"totalFare":0.4,"ticketCount":1,"ticketSpent":0.4,"webTicketCount":1,
-    "cardChargeCount":0,"cardChargeAmount":0,"cardRideCount":0,"cardRideSpent":0,"visitedStations":2,
-    "favoriteLines":[{"key":"L1","count":1}],"topStations":[{"key":"东站","count":1}],
-    "dailyRides":[{"day":1760000000000,"value":1}]
+  "player": {
+    "uuid": "12345678-1234-4321-abcd-123456789abc",
+    "name": "Steve"
   },
-  "lineNames":{"L1":"一号线"},
-  "systems":[{"id":"metro","name":"市域铁路","isCreator":true,"income":0.4,"withdrawn":0,"lineCount":1,"stationCount":2,"trackKm":2,"dailyRevenue":[{"day":1760000000000,"value":0.4}],"dailyRiders":[{"day":1760000000000,"value":1}]}]
+  "stats": {
+    "rideCount": 1,
+    "totalKm": 2,
+    "totalFare": 0.4,
+    "ticketCount": 1,
+    "ticketSpent": 0.4,
+    "webTicketCount": 1,
+    "cardChargeCount": 0,
+    "cardChargeAmount": 0,
+    "cardRideCount": 0,
+    "cardRideSpent": 0,
+    "visitedStations": 2,
+    "favoriteLines": [
+      {
+        "key": "L1",
+        "count": 1
+      }
+    ],
+    "topStations": [
+      {
+        "key": "东站",
+        "count": 1
+      }
+    ],
+    "dailyRides": [
+      {
+        "day": 1760000000000,
+        "value": 1
+      }
+    ]
+  },
+  "lineNames": {
+    "L1": "一号线"
+  },
+  "systems": [
+    {
+      "id": "metro",
+      "name": "市域铁路",
+      "isCreator": true,
+      "income": 0.4,
+      "withdrawn": 0,
+      "lineCount": 1,
+      "stationCount": 2,
+      "trackKm": 2,
+      "dailyRevenue": [
+        {
+          "day": 1760000000000,
+          "value": 0.4
+        }
+      ],
+      "dailyRiders": [
+        {
+          "day": 1760000000000,
+          "value": 1
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -323,7 +641,24 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 - 返回系统配置、成员和显示名、收入与已提现额、线路数、当前玩家权限。 `pricePerKm` 为 `null` 表示使用插件默认价，`effectivePricePerKm` 为快照中的生效单价。已配置的 Logo 可通过 `logoUrl` 和 `mcLogoUrl` 返回。系统不可见或不存在时返回 404。
 
 ```json
-{"id":"metro","name":"市域铁路","pricePerKm":null,"creator":"12345678-1234-4321-abcd-123456789abc","members":[],"income":0.4,"withdrawn":0,"creatorName":"Steve","memberNames":{"12345678-1234-4321-abcd-123456789abc":"Steve"},"lineCount":1,"effectivePricePerKm":0.2,"canEdit":true,"canDelete":true,"canEditMembers":true}
+{
+  "id": "metro",
+  "name": "市域铁路",
+  "pricePerKm": null,
+  "creator": "12345678-1234-4321-abcd-123456789abc",
+  "members": [],
+  "income": 0.4,
+  "withdrawn": 0,
+  "creatorName": "Steve",
+  "memberNames": {
+    "12345678-1234-4321-abcd-123456789abc": "Steve"
+  },
+  "lineCount": 1,
+  "effectivePricePerKm": 0.2,
+  "canEdit": true,
+  "canDelete": true,
+  "canEditMembers": true
+}
 ```
 
 ### `PUT /api/v1/me/systems/{id}`
@@ -361,7 +696,8 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 获取系统下完整的线路配置，按线路 ID 排序。权限与查看系统相同。
 
 - 路径参数 `id` 是系统 ID。示例 `GET /api/v1/me/systems/metro/lines`。
-- 返回线路配置数组，包含名称、颜色、所属系统、站序和仅展示标记。可选字段包含 BossBar 颜色、到站提示和进出站通知。示例 `[{"id":"L1","systemId":"metro","name":"一号线","color":"#2980B9","bossbarStations":["中央站","东站"],"bossbarColor":"BLUE","displayOnly":false}]`。
+- 返回线路配置数组，包含名称、颜色、所属系统、站序和仅展示标记。可选字段包含 BossBar
+  颜色、到站提示和进出站通知。示例 `[{"id":"L1","systemId":"metro","name":"一号线","color":"#2980B9","bossbarStations":["中央站","东站"],"bossbarColor":"BLUE","displayOnly":false}]`。
 
 ### `PUT /api/v1/me/lines/{lineId}`
 
@@ -432,11 +768,38 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 
 ```json
 {
-  "permissions":[{"key":"admin.audit","name":"操作日志","description":"查看管理操作日志"}],
-  "roles":[{"id":2,"name":"审计员","description":"读取操作日志","builtin":false,"createdAt":1760000000000,"permissions":["admin.audit"],"userCount":1}],
-  "users":[{"uuid":"12345678-1234-4321-abcd-123456789abc","name":"Steve","roleId":2,"roleName":"审计员","grantedBy":"abcdefab-1234-4321-abcd-123456789abc","grantedAt":1760000000000}],
-  "superAdminUuid":"abcdefab-1234-4321-abcd-123456789abc",
-  "superRoleId":1
+  "permissions": [
+    {
+      "key": "admin.audit",
+      "name": "操作日志",
+      "description": "查看管理操作日志"
+    }
+  ],
+  "roles": [
+    {
+      "id": 2,
+      "name": "审计员",
+      "description": "读取操作日志",
+      "builtin": false,
+      "createdAt": 1760000000000,
+      "permissions": [
+        "admin.audit"
+      ],
+      "userCount": 1
+    }
+  ],
+  "users": [
+    {
+      "uuid": "12345678-1234-4321-abcd-123456789abc",
+      "name": "Steve",
+      "roleId": 2,
+      "roleName": "审计员",
+      "grantedBy": "abcdefab-1234-4321-abcd-123456789abc",
+      "grantedAt": 1760000000000
+    }
+  ],
+  "superAdminUuid": "abcdefab-1234-4321-abcd-123456789abc",
+  "superRoleId": 1
 }
 ```
 
@@ -488,20 +851,78 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 
 ```json
 {
-  "frontend": {"defaultWorld":"world1","themeColor":"#ffd400","currencyName":"帕元"},
-  "route": {"queryRateLimitPerSecond":3,"computeTimeoutMs":15000},
-  "plugin": {"heartbeatSeconds":15,"purchaseTimeoutSeconds":10,"purchaseMinIntervalSeconds":3,"configTimeoutSeconds":10},
-  "realtime": {"trainTimeoutSeconds":30,"clientSendBuffer":64},
-  "tiles": {"worlds":{"world1":[{"static":{"zoom":14}}]},"sources":[]},
-  "defaults": {
-    "frontend":{"defaultWorld":"world1","themeColor":"#ffd400","currencyName":"帕元"},
-    "route":{"queryRateLimitPerSecond":3,"computeTimeoutMs":15000},
-    "plugin":{"heartbeatSeconds":15,"purchaseTimeoutSeconds":10,"purchaseMinIntervalSeconds":3,"configTimeoutSeconds":10},
-    "realtime":{"trainTimeoutSeconds":30,"clientSendBuffer":64},
-    "tiles":{"worlds":{"world1":[{"static":{"zoom":14}}]},"sources":[]}
+  "frontend": {
+    "defaultWorld": "world1",
+    "themeColor": "#ffd400",
+    "currencyName": "帕元"
   },
-  "frontendMeta":{"updatedBy":"12345678-1234-4321-abcd-123456789abc","updatedAt":1760000000000},
-  "routeMeta":{},"pluginMeta":{},"realtimeMeta":{},"tilesMeta":{}
+  "route": {
+    "queryRateLimitPerSecond": 3,
+    "computeTimeoutMs": 15000
+  },
+  "plugin": {
+    "heartbeatSeconds": 15,
+    "purchaseTimeoutSeconds": 10,
+    "purchaseMinIntervalSeconds": 3,
+    "configTimeoutSeconds": 10
+  },
+  "realtime": {
+    "trainTimeoutSeconds": 30,
+    "clientSendBuffer": 64
+  },
+  "tiles": {
+    "worlds": {
+      "world1": [
+        {
+          "static": {
+            "zoom": 14
+          }
+        }
+      ]
+    },
+    "sources": []
+  },
+  "defaults": {
+    "frontend": {
+      "defaultWorld": "world1",
+      "themeColor": "#ffd400",
+      "currencyName": "帕元"
+    },
+    "route": {
+      "queryRateLimitPerSecond": 3,
+      "computeTimeoutMs": 15000
+    },
+    "plugin": {
+      "heartbeatSeconds": 15,
+      "purchaseTimeoutSeconds": 10,
+      "purchaseMinIntervalSeconds": 3,
+      "configTimeoutSeconds": 10
+    },
+    "realtime": {
+      "trainTimeoutSeconds": 30,
+      "clientSendBuffer": 64
+    },
+    "tiles": {
+      "worlds": {
+        "world1": [
+          {
+            "static": {
+              "zoom": 14
+            }
+          }
+        ]
+      },
+      "sources": []
+    }
+  },
+  "frontendMeta": {
+    "updatedBy": "12345678-1234-4321-abcd-123456789abc",
+    "updatedAt": 1760000000000
+  },
+  "routeMeta": {},
+  "pluginMeta": {},
+  "realtimeMeta": {},
+  "tilesMeta": {}
 }
 ```
 
@@ -513,7 +934,28 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 - 返回 `sources` 数组、缓存条目数 `cacheItems` 和缓存字节数 `cacheBytes`。来源项包含 ID、类型、配置 URL、世界列表，以及可选的 `error` 和 `discoveredAt`。世界项的 `name` 是世界名，可另有匹配地图 `map`、跳过原因 `skip` 或底图参数 `tile`。
 
 ```json
-{"sources":[{"id":"main","type":"dynmap","url":"https://map.example/dynmap/","discoveredAt":1760000000000,"worlds":[{"name":"world1","map":"flat","tile":{"zoom":14,"opacity":1}}]}],"cacheItems":120,"cacheBytes":1048576}
+{
+  "sources": [
+    {
+      "id": "main",
+      "type": "dynmap",
+      "url": "https://map.example/dynmap/",
+      "discoveredAt": 1760000000000,
+      "worlds": [
+        {
+          "name": "world1",
+          "map": "flat",
+          "tile": {
+            "zoom": 14,
+            "opacity": 1
+          }
+        }
+      ]
+    }
+  ],
+  "cacheItems": 120,
+  "cacheBytes": 1048576
+}
 ```
 
 ### `PUT /api/v1/admin/settings/{section}`
@@ -522,17 +964,19 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 
 - 路径参数 `section` 取下表中的值。JSON 请求体直接放该段字段。省略字段会按该段默认规则处理，保存前可读取当前设置并带回需要保留的值。
 - 例如 `PUT /api/v1/admin/settings/realtime`，请求体 `{"trainTimeoutSeconds":30,"clientSendBuffer":64}`。
-- 成功返回更新后的所有设置、默认值和元信息，格式与 [配置读取及响应示例](#get-apiv1adminsettings) 相同。验证失败时 HTTP 400，例如 `{"error":{"code":"invalid","message":"配置校验失败"},"fields":[{"field":"trainTimeoutSeconds","message":"不能为负数"}]}`。未知段返回 404。
+- 成功返回更新后的所有设置、默认值和元信息，格式与 [配置读取及响应示例](#get-apiv1adminsettings) 相同。验证失败时 HTTP 400，例如 `{"error":{"code":"invalid","message":"配置校验失败"},"fields":[{"field":"trainTimeoutSeconds","message":"不能为负数"}]}`
+  。未知段返回 404。
 
-| `section` | 请求体字段 |
-| --- | --- |
-| `frontend` | 与公开配置中的 `realtimeWsPath`、`defaultWorld`、`currencyName`、`themeColor`、`mapStyle`、`routeDiagram`、`trainIcons`、`defaultSystemLogo`、`defaultPricePerKm`、`routeSearchTimeoutMs` 相同。 |
-| `route` | `queryRateLimitPerSecond` 为查询限频，`computeTimeoutMs` 为计算超时。 `maxDistanceResults`、`maxPriceResults`、`minDirectResults`、`maxTransferResults` 控制候选数量。 `searchWeightDistance`、`searchWeightPrice`、`transferMinImprovement` 为 0 至 1 的比率。 |
-| `plugin` | `heartbeatSeconds`、`purchaseTimeoutSeconds`、`purchaseMinIntervalSeconds`、`configTimeoutSeconds` 分别为心跳间隔、购票超时、购票间隔和配置写入超时，单位均为秒。 |
-| `realtime` | `trainTimeoutSeconds` 是列车状态有效秒数，`clientSendBuffer` 是每个新建前端 WebSocket 的发送缓冲帧数。 |
-| `tiles` | `worlds` 将世界映射到按优先级排列的底图，`sources` 为外部地图来源。可设置 `cacheMaxMb`、`cacheTtlSeconds`、`synthCacheTtlSeconds`、`blankCacheTtlSeconds`、`browserCacheSeconds`、`discoveryRefreshSeconds`、`upstreamTimeoutSeconds`、`upstreamConcurrency`、`renderJpegQuality`。 |
+| `section`  | 请求体字段                                                                                                                                                                                                                                           |
+|------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `frontend` | 与公开配置中的 `realtimeWsPath`、`defaultWorld`、`currencyName`、`themeColor`、`mapStyle`、`routeDiagram`、`trainIcons`、`defaultSystemLogo`、`defaultPricePerKm`、`routeSearchTimeoutMs` 相同。                                                                   |
+| `route`    | `queryRateLimitPerSecond` 为查询限频，`computeTimeoutMs` 为计算超时。 `maxDistanceResults`、`maxPriceResults`、`minDirectResults`、`maxTransferResults` 控制候选数量。 `searchWeightDistance`、`searchWeightPrice`、`transferMinImprovement` 为 0 至 1 的比率。               |
+| `plugin`   | `heartbeatSeconds`、`purchaseTimeoutSeconds`、`purchaseMinIntervalSeconds`、`configTimeoutSeconds` 分别为心跳间隔、购票超时、购票间隔和配置写入超时，单位均为秒。                                                                                                                 |
+| `realtime` | `trainTimeoutSeconds` 是列车状态有效秒数，`clientSendBuffer` 是每个新建前端 WebSocket 的发送缓冲帧数。                                                                                                                                                                   |
+| `tiles`    | `worlds` 将世界映射到按优先级排列的底图，`sources` 为外部地图来源。可设置 `cacheMaxMb`、`cacheTtlSeconds`、`synthCacheTtlSeconds`、`blankCacheTtlSeconds`、`browserCacheSeconds`、`discoveryRefreshSeconds`、`upstreamTimeoutSeconds`、`upstreamConcurrency`、`renderJpegQuality`。 |
 
-`tiles.sources` 条目含 `id`、`type`（目前为 `dynmap`）、`url` 和可选 `map`。每个底图条目包含 `static` 或 `external` 之一。 `static` 使用公开配置的底图字段。 `external` 指定 `source`，可加 `zoom`、`opacity`、`minZoom`、`maxZoom`、`center`、`synthZoomLevels`、`synthMarginBlocks`。
+`tiles.sources` 条目含 `id`、`type`（目前为 `dynmap`）、`url` 和可选 `map`。每个底图条目包含 `static` 或 `external` 之一。 `static` 使用公开配置的底图字段。 `external` 指定 `source`
+，可加 `zoom`、`opacity`、`minZoom`、`maxZoom`、`center`、`synthZoomLevels`、`synthMarginBlocks`。
 
 ### `POST /api/v1/admin/settings/{section}/reset`
 
@@ -550,7 +994,24 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 - 返回 `items`、`page`、`pageSize`、`total`、`totalPages`。每项包含操作者、动作、目标、成功标记和时间，可含作为字符串编码的 JSON `detail` 及失败原因 `reason`。
 
 ```json
-{"items":[{"id":1,"actorUuid":"12345678-1234-4321-abcd-123456789abc","actorName":"Steve","action":"system.update","target":"metro","detail":"{}","success":true,"createdAt":1760000000000}],"page":1,"pageSize":20,"total":1,"totalPages":1}
+{
+  "items": [
+    {
+      "id": 1,
+      "actorUuid": "12345678-1234-4321-abcd-123456789abc",
+      "actorName": "Steve",
+      "action": "system.update",
+      "target": "metro",
+      "detail": "{}",
+      "success": true,
+      "createdAt": 1760000000000
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "total": 1,
+  "totalPages": 1
+}
 ```
 
 ### 插件令牌
@@ -566,33 +1027,79 @@ Set-Cookie: bcts_session=example-session; Path=/; HttpOnly
 请求帧示例
 
 ```json
-{"type":"hello","id":"handshake-1","ts":1760000000000,"data":{"serverId":"survival","pluginVersion":"2.1.0","worlds":["world1"]}}
+{
+  "type": "hello",
+  "id": "handshake-1",
+  "ts": 1760000000000,
+  "data": {
+    "serverId": "survival",
+    "pluginVersion": "2.1.0",
+    "worlds": [
+      "world1"
+    ]
+  }
+}
 ```
 
 响应帧示例
 
 ```json
-{"type":"welcome","id":"handshake-1","ts":1760000000001,"data":{"serverTime":1760000000001,"acceptedVersion":"2.1.0"}}
+{
+  "type": "welcome",
+  "id": "handshake-1",
+  "ts": 1760000000001,
+  "data": {
+    "serverTime": 1760000000001,
+    "acceptedVersion": "2.1.0"
+  }
+}
 ```
 
-| 方向 | 类型 | `data` 结构 |
-| --- | --- | --- |
-| 插件 → 后端 | `snapshot.geo` | `{featureCollection}`，值为公开 GeoJSON 结构。 |
-| 插件 → 后端 | `snapshot.lines` / `snapshot.systems` / `snapshot.lines.private` / `snapshot.systems.private` | `{lines: [...]}` 或 `{systems: [...]}`，对应公开或私有快照。 |
-| 插件 → 后端 | `snapshot.stations` | `{aliases,groups}`，与公开车站接口结构一致。 |
-| 插件 → 后端 | `realtime.trains` / `realtime.removed` | 分别为 `{trains:[...]}` 和 `{trainId}`，移除也接受 `{trainIds:[...]}`。 |
-| 插件 → 后端 | `ride.event` / `ride.payment` | 站点事件包含 `trainId`、`nodeId`、`trainType`、`arrivedAt` 和 `passengers` 等。付款事件包含 `trainId`、`player`、路线与票价等。 |
-| 插件 → 后端 | `revenue.event` | `{eventId,type,player,amount,time}`，可附 `detail` 和按系统分配的 `allocations`。 |
-| 插件 → 后端 | `auth.bind` / `auth.unbind` | 玩家身份 `{uuid,name}`，消息类型决定绑定或解绑。 |
-| 插件 → 后端 | `purchase.result` / `config.result` | 以 `requestId` 关联请求的结果，含 `success` 和可选失败原因，购票另含票价与余额。 |
-| 后端 → 插件 | `ping` | 应用层心跳，插件回 `pong`。 |
-| 后端 → 插件 | `sync.request` | `{what}`，值为 `geo`、`lines`、`systems`、`stations` 或 `all`。 |
-| 后端 → 插件 | `purchase.request` | `{requestId,playerUuid,playerName,nodeIds,lineIdSequence}`，可附 `speedKph` 和 `maxUses`。 |
-| 后端 → 插件 | `config.request` | `{requestId,op,actorUuid,actorName,payload}`，负载随配置操作变化。 |
-| 后端 → 插件 | `event.ack` | `{eventIds:[...]}`，确认乘车或营收事件已落库。 |
+| 方向      | 类型                                                                                            | `data` 结构                                                                                            |
+|---------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| 插件 → 后端 | `snapshot.geo`                                                                                | `{featureCollection}`，值为公开 GeoJSON 结构。                                                               |
+| 插件 → 后端 | `snapshot.lines` / `snapshot.systems` / `snapshot.lines.private` / `snapshot.systems.private` | `{lines: [...]}` 或 `{systems: [...]}`，对应公开或私有快照。                                                     |
+| 插件 → 后端 | `snapshot.stations`                                                                           | `{aliases,groups}`，与公开车站接口结构一致。                                                                      |
+| 插件 → 后端 | `realtime.trains` / `realtime.removed`                                                        | 分别为 `{trains:[...]}` 和 `{trainId}`，移除也接受 `{trainIds:[...]}`。                                         |
+| 插件 → 后端 | `ride.event` / `ride.payment`                                                                 | 站点事件包含 `trainId`、`nodeId`、`trainType`、`arrivedAt` 和 `passengers` 等。付款事件包含 `trainId`、`player`、路线与票价等。 |
+| 插件 → 后端 | `revenue.event`                                                                               | `{eventId,type,player,amount,time}`，可附 `detail` 和按系统分配的 `allocations`。                               |
+| 插件 → 后端 | `auth.bind` / `auth.unbind`                                                                   | 玩家身份 `{uuid,name}`，消息类型决定绑定或解绑。                                                                      |
+| 插件 → 后端 | `purchase.result` / `config.result`                                                           | 以 `requestId` 关联请求的结果，含 `success` 和可选失败原因，购票另含票价与余额。                                                 |
+| 后端 → 插件 | `ping`                                                                                        | 应用层心跳，插件回 `pong`。                                                                                    |
+| 后端 → 插件 | `sync.request`                                                                                | `{what}`，值为 `geo`、`lines`、`systems`、`stations` 或 `all`。                                              |
+| 后端 → 插件 | `purchase.request`                                                                            | `{requestId,playerUuid,playerName,nodeIds,lineIdSequence}`，可附 `speedKph` 和 `maxUses`。                |
+| 后端 → 插件 | `config.request`                                                                              | `{requestId,op,actorUuid,actorName,payload}`，负载随配置操作变化。                                              |
+| 后端 → 插件 | `event.ack`                                                                                   | `{eventIds:[...]}`，确认乘车或营收事件已落库。                                                                     |
 
 列车遥测示例。后端将列车对象同时用于 REST 快照和前端实时 WebSocket。旧版字符串乘客列表会转换为 UUID 为空的玩家对象。升级时先更新网页后端和前端，再更新插件。
 
 ```json
-{"type":"realtime.trains","ts":1760000000000,"data":{"trains":[{"trainId":"t1","world":"world1","head":{"x":100,"y":64,"z":240,"yaw":90},"speedKph":45,"cartCount":3,"passengers":[{"uuid":"12345678-1234-4321-abcd-123456789abc","name":"Steve"}],"express":false,"lineId":"L1"}]}}
+{
+  "type": "realtime.trains",
+  "ts": 1760000000000,
+  "data": {
+    "trains": [
+      {
+        "trainId": "t1",
+        "world": "world1",
+        "head": {
+          "x": 100,
+          "y": 64,
+          "z": 240,
+          "yaw": 90
+        },
+        "speedKph": 45,
+        "cartCount": 3,
+        "passengers": [
+          {
+            "uuid": "12345678-1234-4321-abcd-123456789abc",
+            "name": "Steve"
+          }
+        ],
+        "express": false,
+        "lineId": "L1"
+      }
+    ]
+  }
+}
 ```
