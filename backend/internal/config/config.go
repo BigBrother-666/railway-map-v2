@@ -228,7 +228,6 @@ type FrontendConfig struct {
 	RouteDiagram      RouteDiagramConfig `yaml:"routeDiagram" json:"routeDiagram"`
 	TrainIcons        TrainIconsConfig   `yaml:"trainIcons" json:"trainIcons"`
 	DefaultSystemLogo string             `yaml:"defaultSystemLogo" json:"defaultSystemLogo"`
-	AvatarURLTemplate string             `yaml:"avatarUrlTemplate" json:"avatarUrlTemplate"`
 	DefaultPricePerKm float64            `yaml:"defaultPricePerKm" json:"defaultPricePerKm"`
 	// 路线查询（前端请求 /api/v1/route/query）超时毫秒数，超时则中止请求并提示失败。<=0 用默认 10000。
 	RouteSearchTimeoutMs int `yaml:"routeSearchTimeoutMs" json:"routeSearchTimeoutMs"`
@@ -458,9 +457,6 @@ func ApplyFrontendDefaults(f *FrontendConfig) {
 	}
 	if f.DefaultSystemLogo == "" {
 		f.DefaultSystemLogo = "data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='20'%20height='20'%20viewBox='0%200%2020%2020'%3E%3Crect%20width='20'%20height='20'%20rx='4'%20fill='%233a3f4b'/%3E%3Cpath%20d='M6%205h8v7a3%203%200%200%201-3%203H9a3%203%200%200%201-3-3z'%20fill='%238a90a0'/%3E%3Ccircle%20cx='8'%20cy='16'%20r='1'%20fill='%238a90a0'/%3E%3Ccircle%20cx='12'%20cy='16'%20r='1'%20fill='%238a90a0'/%3E%3C/svg%3E"
-	}
-	if f.AvatarURLTemplate == "" {
-		f.AvatarURLTemplate = "https://mineskin.eu/helm/{player}"
 	}
 	if f.DefaultPricePerKm <= 0 {
 		f.DefaultPricePerKm = 0.2

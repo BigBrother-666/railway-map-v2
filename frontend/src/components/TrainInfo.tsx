@@ -2,7 +2,7 @@ import { Action, Tool } from './ui/Controls';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useStore } from '../store/useStore';
-import { avatarUrl } from '../config';
+import { PlayerAvatar } from './PlayerAvatar';
 import { formatDuration } from '../format';
 import { LineRouteDiagram } from './LineRouteDiagram';
 import { ExpressRouteDiagram } from './ExpressRouteDiagram';
@@ -99,10 +99,10 @@ export function TrainInfo() {
           <div className="label">车上玩家（{train.passengers.length}）</div>
           <div className="passenger-list">
             {train.passengers.length === 0 && <span className="muted">无</span>}
-            {train.passengers.map((p) => (
-              <span key={p} className="passenger-pill">
-                <img src={avatarUrl(p)} alt="" />
-                <span>{p}</span>
+            {train.passengers.map((player) => (
+              <span key={player.uuid || player.name} className="passenger-pill">
+                <PlayerAvatar player={player} decorative />
+                <span>{player.name}</span>
               </span>
             ))}
           </div>

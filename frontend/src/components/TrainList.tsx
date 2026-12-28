@@ -1,7 +1,7 @@
 import { Tool } from './ui/Controls';
 import { X } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { avatarUrl } from '../config';
+import { PlayerAvatar } from './PlayerAvatar';
 import { formatDuration } from '../format';
 import type { Train } from '../types';
 
@@ -105,8 +105,8 @@ function TrainCard({ train, offWorld, onClick }: { train: Train; offWorld: boole
             <span className="train-passengers-empty">无</span>
           ) : (
             <span className="train-avatars">
-              {train.passengers.map((name) => (
-                <img key={name} className="train-avatar" src={avatarUrl(name)} alt={name} title={name} />
+              {train.passengers.map((player) => (
+                <PlayerAvatar key={player.uuid || player.name} className="train-avatar" player={player} />
               ))}
             </span>
           )}

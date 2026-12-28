@@ -25,7 +25,6 @@ type RideFinalizer interface {
 // trainEntry 是单列车的最近状态与更新时间。
 type trainEntry struct {
 	raw      json.RawMessage // 原始 JSON（保留插件的全部扩展字段，透传前端）
-	trainID  string
 	lastSeen time.Time
 }
 
@@ -73,12 +72,12 @@ func (a *Aggregator) Update(raws []json.RawMessage) {
 
 	a.mu.Lock()
 	for _, raw := range raws {
-		var t model.Train
-		if err := json.Unmarshal(raw, &t); err != nil || t.TrainID == "" {
+		trainID, payload, ok := normalizeTrain(raw)
+		if !ok {
 			continue
 		}
-		a.trains[t.TrainID] = &trainEntry{raw: raw, trainID: t.TrainID, lastSeen: now}
-		updated = append(updated, raw)
+		a.trains[trainID] = &trainEntry{raw: payload, lastSeen: now}
+		updated = append(updated, payload)
 	}
 	a.mu.Unlock()
 

@@ -168,7 +168,7 @@ export interface PurchaseResult {
   balanceAfter?: number;
 }
 
-/** 登录玩家（GET /api/v1/auth/me）。 */
+/** 登录与乘车数据共用的玩家身份。 */
 export interface Player {
   uuid: string;
   name: string;
@@ -233,7 +233,6 @@ export interface FrontendConfig {
     normal: string;
   };
   defaultSystemLogo: string;
-  avatarUrlTemplate: string;
   defaultPricePerKm: number;
   testAuthEnabled: boolean;
   testAuthUUIDs?: string[];
@@ -293,7 +292,7 @@ export interface Train {
   head: { x: number; y: number; z: number; yaw: number };
   speedKph: number;
   cartCount: number;
-  passengers: string[];
+  passengers: Player[];
   express: boolean;
   lineId?: string;
   lineName?: string;

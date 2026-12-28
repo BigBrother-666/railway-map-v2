@@ -10,7 +10,7 @@ type Train struct {
 	Head         Head     `json:"head"`
 	SpeedKph     float64  `json:"speedKph"`
 	CartCount    int      `json:"cartCount"`
-	Passengers   []string `json:"passengers"`
+	Passengers   []Player `json:"passengers"`
 	Express      bool     `json:"express"`
 	LineID       string   `json:"lineId,omitempty"`
 	Destination  string   `json:"destination,omitempty"`

@@ -18,6 +18,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 
 	"railway-map-backend/internal/auth"
+	"railway-map-backend/internal/avatar"
 	"railway-map-backend/internal/config"
 	"railway-map-backend/internal/geo"
 	"railway-map-backend/internal/httpapi"
@@ -147,7 +148,7 @@ func main() {
 		OnTilesChanged: tileSvc.Reload, Logger: logger,
 	})
 
-	r := buildRouter(cfg, api, center, pluginServer, hub, logger)
+	r := buildRouter(cfg, api, center, httpapi.NewAvatarHandler(avatar.New()), pluginServer, hub, logger)
 
 	srv := &http.Server{Addr: cfg.Server.Addr, Handler: r}
 	go func() {
@@ -171,7 +172,7 @@ func main() {
 	logger.Info("Backend server stopped")
 }
 
-func buildRouter(cfg *config.Config, api *httpapi.API, center *httpapi.Center, plugin *pluginlink.Server, hub *ws.Hub, logger *slog.Logger) http.Handler {
+func buildRouter(cfg *config.Config, api *httpapi.API, center *httpapi.Center, avatars *httpapi.AvatarHandler, plugin *pluginlink.Server, hub *ws.Hub, logger *slog.Logger) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RealIP)
@@ -189,6 +190,7 @@ func buildRouter(cfg *config.Config, api *httpapi.API, center *httpapi.Center, p
 		r.Get("/systems", api.Map.Systems)
 		r.Get("/stations", api.Map.Stations)
 		r.Get("/trains", api.Map.Trains)
+		r.Get("/players/{uuid}/avatar", avatars.Get)
 		r.Get("/tiles/{source}/{world}/{z}/{x}/{y}", api.Map.Tile)
 
 		r.Get("/auth/login", api.Auth.Login)

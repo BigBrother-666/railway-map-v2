@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 /** 概览：玩家基本信息与乘车统计；所在铁路系统的营收、规模与客流。 */
-import { avatarUrl, getConfig } from '../../config';
+import { getConfig } from '../../config';
+import { PlayerAvatar } from '../../components/PlayerAvatar';
 import { centerApi } from '../api';
 import type { CenterContext } from '../CenterApp';
 import { DailyBars } from '../Chart';
@@ -36,7 +37,7 @@ export function OverviewPage({ ctx }: { ctx: CenterContext }) {
     <>
       <PageHeader title="概览" sub="你的乘车与购票统计" />
       <Card className="c-profile-card">
-        <img className="c-profile-avatar" src={avatarUrl(player.uuid || player.name)} alt="" />
+        <PlayerAvatar className="c-profile-avatar" player={player} decorative />
         <div className="c-profile-info">
           <div className="c-profile-name">{player.name}</div>
           <div className="c-muted c-mono">{player.uuid}</div>

@@ -94,7 +94,7 @@ type Meta struct {
 	ServerTime int64  `json:"serverTime"`
 }
 
-// Player 是登录玩家身份（GET /api/v1/auth/me）。
+// Player 是登录和乘车数据共用的玩家身份。
 type Player struct {
 	UUID string `json:"uuid"`
 	Name string `json:"name"`

@@ -60,9 +60,6 @@ func ValidateFrontend(f config.FrontendConfig, tiles config.TilesConfig) FieldEr
 	if f.RealtimeWSPath != "" && !strings.HasPrefix(f.RealtimeWSPath, "/") {
 		v.add("realtimeWsPath", "必须以 / 开头")
 	}
-	if f.AvatarURLTemplate != "" && !strings.Contains(f.AvatarURLTemplate, "{player}") {
-		v.add("avatarUrlTemplate", "必须包含 {player} 占位符")
-	}
 	v.nonNegative("defaultPricePerKm", f.DefaultPricePerKm)
 	if f.RouteSearchTimeoutMs < 0 {
 		v.add("routeSearchTimeoutMs", "不能为负数")

@@ -5,7 +5,8 @@ import { ThemeToggle } from './ThemeToggle';
 import type { ThemeChoice } from '../theme';
 import { useStore } from '../store/useStore';
 import { api } from '../api/client';
-import { avatarUrl, getConfig } from '../config';
+import { getConfig } from '../config';
+import { PlayerAvatar } from './PlayerAvatar';
 
 /** 顶栏：标题、世界切换、插件在线状态、登录 / 玩家信息。 */
 export function TopBar({
@@ -77,7 +78,7 @@ export function TopBar({
               title={player.name}
               onClick={() => setMenuOpen((v) => !v)}
             >
-              <img src={avatarUrl(player.uuid || player.name)} alt="" />
+              <PlayerAvatar player={player} decorative />
             </button>
             {menuOpen && (
               <div className="player-popover">

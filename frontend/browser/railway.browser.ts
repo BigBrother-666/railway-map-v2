@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
+import type { Train } from '../src/types';
 
 const player = { uuid: 'sample', name: '旅客' };
 const names = ['北站', '西站', '东站', '南站'];
@@ -18,7 +19,7 @@ const legs = names.slice(1).map((end, i) => ({
   segments: [],
 }));
 
-async function setup(page: Page, config = {}) {
+async function setup(page: Page, config = {}, trains: Train[] = []) {
   const errors: string[] = [];
   const orders: unknown[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -87,7 +88,7 @@ async function setup(page: Page, config = {}) {
       },
     ],
   };
-  await page.routeWebSocket('**/realtime', (ws) => ws.send(JSON.stringify({ type: 'snapshot', data: [] })));
+  await page.routeWebSocket('**/realtime', (ws) => ws.send(JSON.stringify({ type: 'snapshot', data: trains })));
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'rail.test') return route.abort();
@@ -101,7 +102,8 @@ async function setup(page: Page, config = {}) {
       }
       return route.fulfill({ json: data[key] ?? {} });
     }
-    const file = url.pathname.startsWith('/assets/') || url.pathname === '/favicon.png' ? url.pathname.slice(1) : 'index.html';
+    const staticFile = url.pathname.startsWith('/assets/') || ['/favicon.png', '/player-avatar-placeholder.png'].includes(url.pathname);
+    const file = staticFile ? url.pathname.slice(1) : 'index.html';
     return route.fulfill({ path: resolve(process.env.RAIL_DIST ?? 'dist', file) });
   });
   return { errors, orders };
@@ -110,6 +112,41 @@ async function setup(page: Page, config = {}) {
 async function capture(page: Page, name: string) {
   await page.screenshot({ animations: 'disabled', path: test.info().outputPath(name + '.png') });
 }
+
+test('列车列表和详情按 UUID 加载头像并保留乘客名字', async ({ page }) => {
+  const passenger = { uuid: '12345678-1234-4321-ABCD-123456789ABC', name: 'Steve' };
+  const missingSkin = { uuid: 'abcdefab-1234-4321-abcd-123456789abc', name: 'Alex' };
+  const avatar = '/api/v1/players/1234567812344321abcd123456789abc/avatar';
+  const placeholder = '/player-avatar-placeholder.png';
+  const { errors } = await setup(page, {}, [{
+    trainId: 'train-1', world: 'world1', head: { x: 0, y: 64, z: 0, yaw: 0 },
+    speedKph: 45, cartCount: 3, express: false, lineId: 'L',
+    passengers: [passenger, missingSkin, { uuid: '', name: '旧版乘客' }],
+  }]);
+  await page.route('**' + avatar, (route) => route.fulfill({
+    body: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGNQqbqEFTEMLQkAx1VcAZEjssUAAAAASUVORK5CYII=',
+      'base64',
+    ),
+    contentType: 'image/png',
+  }));
+  await page.route('**/api/v1/players/abcdefab12344321abcd123456789abc/avatar', (route) =>
+    route.fulfill({ status: 404, json: { error: { code: 'no-skin', message: '玩家皮肤不存在' } } }),
+  );
+  await page.goto('http://rail.test/');
+  await page.locator('.topbar-trains-btn').click();
+  const card = page.locator('.train-card');
+  const loaded = card.getByRole('img', { name: passenger.name });
+  await expect(loaded).toHaveAttribute('src', avatar);
+  await expect.poll(() => loaded.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(8);
+  for (const name of [missingSkin.name, '旧版乘客']) {
+    await expect(card.getByRole('img', { name })).toHaveAttribute('src', placeholder);
+  }
+  await card.click();
+  await expect(page.locator('.passenger-pill').filter({ hasText: 'Steve' }).locator('img')).toHaveAttribute('src', avatar);
+  await expect(page.locator('.passenger-pill').filter({ hasText: '旧版乘客' }).locator('img')).toHaveAttribute('src', placeholder);
+  expect(errors).toEqual([]);
+});
 
 test('地图布局、图层和折叠', async ({ page }) => {
   const { errors } = await setup(page);

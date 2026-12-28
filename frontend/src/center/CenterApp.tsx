@@ -3,7 +3,8 @@ import { Menu, LayoutDashboard, Tag, Group, ShieldCheck, Settings, ScrollText, A
 /** 个人中心外壳：鉴权、侧栏导航（按权限动态生成）、顶栏（面包屑 / 主题切换 / 头像）与页面路由。 */
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../api/client';
-import { avatarUrl, getConfig, setRuntimeConfig } from '../config';
+import { getConfig, setRuntimeConfig } from '../config';
+import { PlayerAvatar } from '../components/PlayerAvatar';
 import { centerApi } from './api';
 import { navigate, onLinkClick, parseRoute, usePath, type Route } from './router';
 import { useTheme, type ThemeChoice } from '../theme';
@@ -46,7 +47,6 @@ export function CenterApp() {
   const [configReady, setConfigReady] = useState(false);
   const profile = useAsync(() => centerApi.profile(), []);
 
-  // 头像模板、货币名等来自运行时配置
   useEffect(() => {
     api
       .config()
@@ -293,8 +293,8 @@ function TopBar({
       <div className="c-topbar-right">
         <ThemeToggle className="c-icon-btn" choice={themeChoice} onChange={setTheme} />
         <div className="c-user">
-          <button className="c-avatar" onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu}>
-            <img src={avatarUrl(profile.player.uuid || profile.player.name)} alt="" />
+          <button className="c-avatar" onClick={() => setMenu((v) => !v)} aria-label={profile.player.name} aria-haspopup="menu" aria-expanded={menu}>
+            <PlayerAvatar player={profile.player} decorative />
             <span className="c-user-name">{profile.player.name}</span>
           </button>
           {menu && (

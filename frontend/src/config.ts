@@ -49,7 +49,6 @@ const DEFAULT_CONFIG: FrontendConfig = {
     encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" rx="4" fill="#3a3f4b"/><path d="M6 5h8v7a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#8a90a0"/><circle cx="8" cy="16" r="1" fill="#8a90a0"/><circle cx="12" cy="16" r="1" fill="#8a90a0"/></svg>',
     ),
-  avatarUrlTemplate: 'https://mineskin.eu/helm/{player}',
   defaultPricePerKm: 0.2,
   testAuthEnabled: false,
   testAuthUUIDs: [],
@@ -79,8 +78,4 @@ function applyThemeColor(color: string | undefined) {
 
 export function getConfig(): FrontendConfig {
   return runtimeConfig;
-}
-
-export function avatarUrl(player: string): string {
-  return getConfig().avatarUrlTemplate.replace('{player}', encodeURIComponent(player));
 }

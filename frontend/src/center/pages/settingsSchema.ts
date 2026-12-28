@@ -40,7 +40,6 @@ export const FRONTEND_GROUPS: GroupDef[] = [
         type: 'text',
         help: '必须是「世界底图」中已配置的世界，或外部地图来源中自动发现的世界',
       },
-      { path: 'avatarUrlTemplate', label: '头像 URL 模板', type: 'text', help: '{player} 替换为玩家名或 UUID' },
       { path: 'routeSearchTimeoutMs', label: '路线查询超时（毫秒）', type: 'number', step: 500, min: 0 },
       { path: 'realtimeWsPath', label: '实时列车 WebSocket 路径', type: 'text', help: '一般无需修改' },
     ],
